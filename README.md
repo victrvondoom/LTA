@@ -1,4 +1,4 @@
-# LUXURY THEFT AUTO — LTA 1: Westhaven Metropolis
+ LTA 1: Westhaven Metropolis
 
 **LTA 1** is a browser-accessible, third-person open-world action sandbox set in a textured **1600×1600m Waterfront Metropolis** ("Westhaven") rendered immediately on **`http://localhost:8065/`** via **WebGL 2.0**, alongside the **Godot 4.7.2 Stable** (**GDScript**, **GL Compatibility**, **Jolt Physics**) source project in `D:\LTA1`.
 
