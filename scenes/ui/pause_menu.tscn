@@ -1,0 +1,268 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu_controller.gd" id="1_pause_ctrl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cream_card"]
+bg_color = Color(0.95, 0.92, 0.84, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.28, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_green"]
+bg_color = Color(0.24, 0.54, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.22, 0.27, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_slate"]
+bg_color = Color(0.28, 0.36, 0.44, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.22, 0.27, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+visible = false
+script = ExtResource("1_pause_ctrl")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16, 0.22, 0.30, 0.52)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cream_card")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.26, 0.21, 1)
+theme_override_font_sizes/font_size = 24
+text = "LTA 1 — PAUSED"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.28, 0.34, 1)
+theme_override_font_sizes/font_size = 13
+text = "Westhaven"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_green")
+text = "Resume"
+
+[node name="RestartButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "Restart"
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "Settings"
+
+[node name="TitleButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "Return to Title"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "Quit to Desktop"
+
+[node name="ControlsSep" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+layout_mode = 2
+
+[node name="ControlsLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.32, 0.38, 1)
+theme_override_font_sizes/font_size = 11
+text = "WASD: Move | Ctrl: Walk | Shift: Run | Space: Jump | E: Interact
+Mouse: Camera | Esc / Pause Btn: Pause | F6/F7/F8: Wanted Debug"
+horizontal_alignment = 1
+
+[node name="SettingsVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+theme_override_font_sizes/font_size = 20
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="SensRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/SensRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "Sensitivity"
+
+[node name="SensSlider" type="HSlider" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/SensRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.001
+max_value = 0.006
+step = 0.0002
+value = 0.0028
+
+[node name="SensValue" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/SensRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "1.0x"
+horizontal_alignment = 2
+
+[node name="VolRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/VolRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "Master Volume"
+
+[node name="VolSlider" type="HSlider" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/VolRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="VolValue" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/VolRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/MusicRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.65
+
+[node name="MusicValue" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/MusicRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "65%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/SfxRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "SFX Volume"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SfxValue" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox/SfxRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "85%"
+horizontal_alignment = 2
+
+[node name="ControlsCheck" type="CheckButton" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+button_pressed = true
+text = "Show Control Guide on HUD"
+
+[node name="FullscreenButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "Toggle Fullscreen"
+
+[node name="BackButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/SettingsVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_green")
+text = "Back"

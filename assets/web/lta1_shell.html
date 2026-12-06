@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>$GODOT_PROJECT_NAME — Westhaven</title>
+	<style>
+		html, body {
+			margin: 0;
+			padding: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			background-color: #6ea9d6;
+			color: #232933;
+			font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+		}
+		#canvas {
+			display: block;
+			width: 100%;
+			height: 100%;
+			outline: none;
+		}
+		#status-overlay {
+			position: fixed;
+			inset: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: linear-gradient(180deg, #6ea9d6 0%, #b7dbf2 70%, #5e964b 70%, #4d7f3d 100%);
+			z-index: 20;
+		}
+		#status-card {
+			width: min(440px, 88vw);
+			padding: 24px 26px;
+			border-radius: 8px;
+			background: rgba(244, 236, 216, 0.96);
+			border: 3px solid #353e4a;
+			box-shadow: 0 12px 28px rgba(24, 34, 48, 0.25);
+			text-align: center;
+		}
+		.brand-title {
+			margin: 0;
+			font-size: 26px;
+			font-weight: 800;
+			letter-spacing: 0.04em;
+			color: #bf4235;
+		}
+		.brand-sub {
+			margin: 4px 0 16px;
+			font-size: 14px;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+			color: #2c3540;
+		}
+		#progress-track {
+			width: 100%;
+			height: 16px;
+			border-radius: 6px;
+			background: #d7d0be;
+			border: 2px solid #353e4a;
+			overflow: hidden;
+			margin-bottom: 10px;
+		}
+		#progress-fill {
+			width: 0%;
+			height: 100%;
+			background: #e2a438;
+			transition: width 0.15s ease-out;
+		}
+		#status-text {
+			font-size: 13px;
+			font-weight: 600;
+			color: #2f3844;
+		}
+		#error-box {
+			display: none;
+			margin-top: 12px;
+			padding: 10px 12px;
+			border-radius: 6px;
+			background: #f9d7d4;
+			border: 2px solid #bf4235;
+			color: #7d1f18;
+			font-size: 13px;
+			line-height: 1.4;
+		}
+		#toolbar {
+			position: fixed;
+			right: 14px;
+			bottom: 12px;
+			z-index: 10;
+		}
+		#fullscreen-btn {
+			padding: 6px 12px;
+			border-radius: 6px;
+			border: 2px solid #353e4a;
+			background: #f4ecd8;
+			color: #232933;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+		}
+		#fullscreen-btn:hover {
+			background: #e5dac0;
+		}
+	</style>
+	$GODOT_HEAD_INCLUDE
+</head>
+<body>
+	<canvas id="canvas"></canvas>
+
+	<div id="status-overlay">
+		<div id="status-card">
+			<h1 class="brand-title">LUXURY THEFT AUTO</h1>
+			<div class="brand-sub">LTA 1 — WESTHAVEN</div>
+			<div id="progress-track"><div id="progress-fill"></div></div>
+			<div id="status-text">LOADING... Starting WebAssembly</div>
+			<div id="error-box"></div>
+		</div>
+	</div>
+
+	<div id="toolbar">
+		<button id="fullscreen-btn" type="button">Fullscreen</button>
+	</div>
+
+	<script src="$GODOT_URL"></script>
+	<script>
+		(function () {
+			const canvas = document.getElementById("canvas");
+			const overlay = document.getElementById("status-overlay");
+			const progressFill = document.getElementById("progress-fill");
+			const statusText = document.getElementById("status-text");
+			const errorBox = document.getElementById("error-box");
+			const fsBtn = document.getElementById("fullscreen-btn");
+
+			function showError(msg) {
+				statusText.textContent = "Unable to launch LTA 1 in browser";
+				errorBox.style.display = "block";
+				errorBox.textContent = msg;
+			}
+
+			const glTest = canvas.getContext("webgl2");
+			if (!glTest) {
+				showError("WebGL 2.0 is required but unavailable in this browser/GPU configuration.");
+				return;
+			}
+
+			fsBtn.addEventListener("click", function () {
+				if (!document.fullscreenElement) {
+					(canvas.requestFullscreen || document.documentElement.requestFullscreen).call(document.documentElement).catch(function () {});
+				} else if (document.exitFullscreen) {
+					document.exitFullscreen().catch(function () {});
+				}
+				canvas.focus();
+			});
+
+			const engine = new Engine($GODOT_CONFIG);
+			engine.startGame({
+				onProgress: function (current, total) {
+					if (total > 0) {
+						const pct = Math.min(100, Math.round((current / total) * 100));
+						progressFill.style.width = pct + "%";
+						statusText.textContent = "LOADING WESTHAVEN (" + pct + "%)...";
+					} else {
+						statusText.textContent = "LOADING WESTHAVEN...";
+					}
+				}
+			}).then(function () {
+				overlay.style.display = "none";
+				canvas.focus();
+			}).catch(function (err) {
+				showError(err && err.message ? err.message : String(err));
+			});
+		})();
+	</script>
+</body>
+</html>

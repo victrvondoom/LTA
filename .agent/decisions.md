@@ -1,0 +1,8 @@
+# LTA 1 — Architectural Decisions
+
+1. **Browser-First Entry Flow Inside `main.tscn`**: Keep `run/main_scene="res://scenes/main/main.tscn"` so existing project links never break, and manage Boot Warmup -> Title Menu -> Skippable 5-Shot Intro -> Active Gameplay cleanly via a `GameFlowController` / `world_manager.gd` state flow with a single `Player` instance.
+2. **Single-Threaded Web Export Preset**: Use `variant/thread_support=false` in `export_presets.cfg` so the exported Web build runs on standard HTTP servers without requiring COOP/COEP `SharedArrayBuffer` headers.
+3. **Zero-Asset Procedural WebAudio**: Synthesize lightweight `AudioStreamWAV` tones in code (`audio_sfx.gd`) unlocked only on first click/key gesture so there are zero missing audio files, minimal download size, and strict compliance with browser autoplay rules.
+4. **Low-Frequency NPC Perception**: Run civilian line-of-sight and player awareness on a `0.25s` interval rather than every frame, keeping CPU overhead minimal in single-threaded WebAssembly.
+5. **Westhaven Witness Loop Location**: Place the single Luxury Prototype Case at Industrial Corner's north Workshop yard entrance (`(48.0, 0.04, 90.0)`) and route Civilian 2 (`Route_DowntownEast`) along South Ave (`Z = 73..82`, `X = 12..65`) plus Police 3 (`Patrol_South`) along `Z = 73` (`X = -8..55`) so a real stealth-vs-witness encounter occurs naturally without artificial triggers.
+6. **Browser-Safe Pause & Menu**: Do not show a misleading browser-tab Quit button on Web builds (`OS.has_feature("web")`); provide `Return to Title` and a clickable `[II] Pause` HUD button alongside `Esc` and window focus-loss auto-pause.

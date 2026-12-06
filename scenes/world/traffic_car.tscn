@@ -1,0 +1,111 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/traffic_car.gd" id="1_car_ctrl"]
+[ext_resource type="Material" path="res://assets/materials/brick_red.tres" id="2_paint"]
+[ext_resource type="Material" path="res://assets/materials/window_glass.tres" id="3_glass"]
+[ext_resource type="Material" path="res://assets/materials/metal_dark.tres" id="4_wheel"]
+[ext_resource type="Material" path="res://assets/materials/lamp_glow.tres" id="5_light"]
+[ext_resource type="Material" path="res://assets/materials/sign_red.tres" id="6_tail"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car"]
+size = Vector3(1.9, 1.35, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+material = ExtResource("2_paint")
+size = Vector3(1.9, 0.72, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+material = ExtResource("2_paint")
+size = Vector3(1.65, 0.58, 2.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_glass"]
+material = ExtResource("3_glass")
+size = Vector3(1.52, 0.44, 2.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wheel"]
+material = ExtResource("4_wheel")
+size = Vector3(0.24, 0.56, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_headlight"]
+material = ExtResource("5_light")
+size = Vector3(0.38, 0.16, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_taillight"]
+material = ExtResource("6_tail")
+size = Vector3(0.42, 0.16, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(2.05, 1.35, 4.35)
+
+[node name="TrafficCar" type="CharacterBody3D" groups=["traffic"]]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_car_ctrl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("BoxMesh_body")
+
+[node name="CabinMesh" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, -0.15)
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="GlassMesh" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.15)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_glass")
+
+[node name="WheelFL" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.28, 1.28)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wheel")
+
+[node name="WheelFR" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 0.28, 1.28)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wheel")
+
+[node name="WheelRL" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.28, -1.28)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wheel")
+
+[node name="WheelRR" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 0.28, -1.28)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wheel")
+
+[node name="HeadlightL" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.65, 2.06)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="HeadlightR" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.65, 2.06)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="TaillightL" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.68, -2.06)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="TaillightR" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.68, -2.06)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="HitArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Col" type="CollisionShape3D" parent="HitArea"]
+shape = SubResource("BoxShape3D_hit")

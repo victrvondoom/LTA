@@ -1,0 +1,76 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/luxury_case.gd" id="1_case_ctrl"]
+[ext_resource type="Material" path="res://assets/materials/stone.tres" id="2_stone"]
+[ext_resource type="Material" path="res://assets/materials/case_navy.tres" id="3_navy"]
+[ext_resource type="Material" path="res://assets/materials/case_gold.tres" id="4_gold"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pedestal"]
+size = Vector3(0.95, 0.72, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+material = ExtResource("2_stone")
+size = Vector3(0.95, 0.72, 0.95)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beacon"]
+material = ExtResource("4_gold")
+top_radius = 0.65
+bottom_radius = 0.65
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_case_body"]
+material = ExtResource("3_navy")
+size = Vector3(0.52, 0.34, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_case_trim"]
+material = ExtResource("4_gold")
+size = Vector3(0.54, 0.07, 0.18)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 2.6
+
+[node name="LuxuryCase" type="Node3D"]
+script = ExtResource("1_case_ctrl")
+
+[node name="Pedestal" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Pedestal"]
+shape = SubResource("BoxShape3D_pedestal")
+
+[node name="Mesh" type="MeshInstance3D" parent="Pedestal"]
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="BeaconRing" type="MeshInstance3D" parent="Pedestal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beacon")
+
+[node name="CaseVisual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+
+[node name="Body" type="MeshInstance3D" parent="CaseVisual"]
+mesh = SubResource("BoxMesh_case_body")
+
+[node name="Trim" type="MeshInstance3D" parent="CaseVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_case_trim")
+
+[node name="Handle" type="MeshInstance3D" parent="CaseVisual"]
+transform = Transform3D(0.35, 0, 0, 0, 1.2, 0, 0, 0, 0.45, 0, 0.2, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_case_trim")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("SphereShape3D_interact")

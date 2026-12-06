@@ -1,0 +1,156 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/building_config.gd" id="1_bldg_cfg"]
+[ext_resource type="Material" path="res://assets/materials/wall_cream.tres" id="2_wall"]
+[ext_resource type="Material" path="res://assets/materials/roof_brown.tres" id="3_roof"]
+[ext_resource type="Material" path="res://assets/materials/wood_light.tres" id="4_porch"]
+[ext_resource type="Material" path="res://assets/materials/wood_dark.tres" id="5_door"]
+[ext_resource type="Material" path="res://assets/materials/window_glass.tres" id="6_win"]
+[ext_resource type="Material" path="res://assets/materials/brick_red.tres" id="7_chimney"]
+[ext_resource type="Material" path="res://assets/materials/sidewalk.tres" id="8_steps"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house"]
+size = Vector3(8, 3.6, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_porch"]
+size = Vector3(3.8, 0.25, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing"]
+size = Vector3(2.6, 3.0, 4.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = ExtResource("2_wall")
+size = Vector3(8, 3.4, 7)
+
+[sub_resource type="PrismMesh" id="PrismMesh_roof"]
+material = ExtResource("3_roof")
+size = Vector3(8.6, 2.1, 7.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_porch"]
+material = ExtResource("4_porch")
+size = Vector3(3.8, 0.24, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+material = ExtResource("5_door")
+size = Vector3(1, 2.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_win"]
+material = ExtResource("6_win")
+size = Vector3(1.1, 1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = ExtResource("2_wall")
+size = Vector3(0.18, 2.4, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_awning"]
+material = ExtResource("3_roof")
+size = Vector3(4, 0.22, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chimney"]
+material = ExtResource("7_chimney")
+size = Vector3(0.65, 1.8, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step"]
+material = ExtResource("8_steps")
+size = Vector3(2, 0.12, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing_wall"]
+material = ExtResource("2_wall")
+size = Vector3(2.6, 2.8, 4.8)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wing_roof"]
+material = ExtResource("3_roof")
+size = Vector3(2.9, 1.4, 5.1)
+
+[node name="House" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_bldg_cfg")
+
+[node name="CollisionBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("BoxShape3D_house")
+
+[node name="CollisionPorch" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 4.4)
+shape = SubResource("BoxShape3D_porch")
+
+[node name="WallMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("BoxMesh_wall")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.45, 0)
+mesh = SubResource("PrismMesh_roof")
+
+[node name="PorchDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 4.4)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_porch")
+
+[node name="PorchAwning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 4.4)
+mesh = SubResource("BoxMesh_awning")
+
+[node name="PillarL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.44, 5.15)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.44, 5.15)
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="FrontStep" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 5.5)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_step")
+
+[node name="FrontDoor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.29, 3.52)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_door")
+
+[node name="WinFrontL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.8, 3.52)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinFrontR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.8, 3.52)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinSideL" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -4.02, 1.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinSideR" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 4.02, 1.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 4.9, -1.6)
+mesh = SubResource("BoxMesh_chimney")
+
+[node name="CollisionWing" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 1.5, -0.6)
+shape = SubResource("BoxShape3D_wing")
+disabled = true
+
+[node name="SideWing" type="Node3D" parent="."]
+visible = false
+
+[node name="WingWall" type="MeshInstance3D" parent="SideWing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 1.4, -0.6)
+mesh = SubResource("BoxMesh_wing_wall")
+
+[node name="WingRoof" type="MeshInstance3D" parent="SideWing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 3.5, -0.6)
+mesh = SubResource("PrismMesh_wing_roof")
+
+[node name="WingWin" type="MeshInstance3D" parent="SideWing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 1.5, 1.82)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")

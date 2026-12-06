@@ -1,0 +1,13 @@
+# Godot 4+ local editor & shader caches
+.godot/
+
+# Local export build outputs
+build/
+*.pck
+*.wasm
+
+# OS / temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

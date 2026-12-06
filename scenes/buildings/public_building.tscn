@@ -1,0 +1,153 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/building_config.gd" id="1_bldg_cfg"]
+[ext_resource type="Material" path="res://assets/materials/wall_cream.tres" id="2_wall"]
+[ext_resource type="Material" path="res://assets/materials/roof_dark.tres" id="3_roof"]
+[ext_resource type="Material" path="res://assets/materials/sign_blue.tres" id="4_accent"]
+[ext_resource type="Material" path="res://assets/materials/window_glass.tres" id="5_glass"]
+[ext_resource type="Material" path="res://assets/materials/wood_dark.tres" id="6_door"]
+[ext_resource type="Material" path="res://assets/materials/stone.tres" id="7_stone"]
+[ext_resource type="Material" path="res://assets/materials/sign_red.tres" id="8_bay"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pub"]
+size = Vector3(16, 6.8, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = ExtResource("2_wall")
+size = Vector3(16, 6.5, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+material = ExtResource("3_roof")
+size = Vector3(16.6, 0.55, 12.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_accent"]
+material = ExtResource("4_accent")
+size = Vector3(16.2, 0.45, 12.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_win"]
+material = ExtResource("5_glass")
+size = Vector3(1.5, 1.7, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+material = ExtResource("6_door")
+size = Vector3(2.2, 2.6, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_steps"]
+material = ExtResource("7_stone")
+size = Vector3(2.8, 0.28, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_col"]
+material = ExtResource("7_stone")
+size = Vector3(0.5, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bay"]
+material = ExtResource("8_bay")
+size = Vector3(4.2, 3.0, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_plate"]
+material = ExtResource("4_accent")
+size = Vector3(9.6, 0.9, 0.18)
+
+[node name="PublicBuilding" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_bldg_cfg")
+show_chimney = false
+
+[node name="CollisionBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+shape = SubResource("BoxShape3D_pub")
+
+[node name="WallMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
+mesh = SubResource("BoxMesh_wall")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="AccentMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_accent")
+
+[node name="FrontSteps" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 6.75)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_steps")
+
+[node name="MainDoor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_door")
+
+[node name="WinRow1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2.1, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinRow1L2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.1, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinRow1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.1, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinRow1R2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.1, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinRow2L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 4.95, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinRow2C" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="WinRow2R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 4.95, 6.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win")
+
+[node name="Columns" type="Node3D" parent="."]
+visible = false
+
+[node name="Col1" type="MeshInstance3D" parent="Columns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.6, 6.6)
+mesh = SubResource("BoxMesh_col")
+
+[node name="Col2" type="MeshInstance3D" parent="Columns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.6, 6.6)
+mesh = SubResource("BoxMesh_col")
+
+[node name="BayDoors" type="Node3D" parent="."]
+visible = false
+
+[node name="BayL" type="MeshInstance3D" parent="BayDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 1.5, 6.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bay")
+
+[node name="BayR" type="MeshInstance3D" parent="BayDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 1.5, 6.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bay")
+
+[node name="SignPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 6.1)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sign_plate")
+
+[node name="SignLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 6.22)
+pixel_size = 0.018
+text = "CIVIC"
+font_size = 36
+outline_size = 4

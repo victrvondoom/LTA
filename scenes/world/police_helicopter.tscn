@@ -1,0 +1,141 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/police_helicopter.gd" id="1_heli_ctrl"]
+[ext_resource type="Material" path="res://assets/materials/police_uniform.tres" id="2_navy"]
+[ext_resource type="Material" path="res://assets/materials/wall_cream.tres" id="3_white"]
+[ext_resource type="Material" path="res://assets/materials/window_glass.tres" id="4_glass"]
+[ext_resource type="Material" path="res://assets/materials/metal_dark.tres" id="5_dark"]
+[ext_resource type="Material" path="res://assets/materials/police_badge.tres" id="6_gold"]
+[ext_resource type="Material" path="res://assets/materials/sign_red.tres" id="7_beacon"]
+[ext_resource type="Material" path="res://assets/materials/lamp_glow.tres" id="8_light"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+material = ExtResource("2_navy")
+size = Vector3(1.75, 1.35, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stripe"]
+material = ExtResource("3_white")
+size = Vector3(1.8, 0.28, 3.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy"]
+material = ExtResource("4_glass")
+size = Vector3(1.48, 0.95, 1.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nose"]
+material = ExtResource("2_navy")
+size = Vector3(1.55, 0.45, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tail"]
+material = ExtResource("2_navy")
+size = Vector3(0.42, 0.46, 2.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fin"]
+material = ExtResource("3_white")
+size = Vector3(0.22, 0.95, 0.68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beacon"]
+material = ExtResource("7_beacon")
+size = Vector3(0.24, 0.22, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_skid"]
+material = ExtResource("5_dark")
+size = Vector3(0.12, 0.12, 3.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_badge"]
+material = ExtResource("6_gold")
+size = Vector3(0.05, 0.24, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+material = ExtResource("5_dark")
+size = Vector3(7.2, 0.05, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trotor"]
+material = ExtResource("3_white")
+size = Vector3(0.06, 1.25, 0.14)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+material = ExtResource("8_light")
+top_radius = 0.24
+bottom_radius = 2.8
+height = 7.8
+radial_segments = 10
+
+[node name="PoliceHelicopter" type="Node3D" groups=["police_helicopter"]]
+visible = false
+script = ExtResource("1_heli_ctrl")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Cabin" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.25)
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="Stripe" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.25)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="Canopy" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 1.55)
+mesh = SubResource("BoxMesh_canopy")
+
+[node name="Nose" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 2.0)
+mesh = SubResource("BoxMesh_nose")
+
+[node name="Tail" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, -2.65)
+mesh = SubResource("BoxMesh_tail")
+
+[node name="Fin" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -3.95)
+mesh = SubResource("BoxMesh_fin")
+
+[node name="Beacon" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -4.05)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_beacon")
+
+[node name="SkidL" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.1, 0.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_skid")
+
+[node name="SkidR" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.1, 0.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_skid")
+
+[node name="BadgeL" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.89, 1.1, 0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_badge")
+
+[node name="BadgeR" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.89, 1.1, 0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_badge")
+
+[node name="MainRotorPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, 0.15)
+
+[node name="Blade1" type="MeshInstance3D" parent="MainRotorPivot"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_blade")
+
+[node name="Blade2" type="MeshInstance3D" parent="MainRotorPivot"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_blade")
+
+[node name="TailRotorPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.45, -3.85)
+
+[node name="TBlade" type="MeshInstance3D" parent="TailRotorPivot"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_trotor")
+
+[node name="SearchBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8, 1.9)
+transparency = 0.78
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")

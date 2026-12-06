@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skip"]
+bg_color = Color(0.24, 0.54, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.92, 0.84, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="IntroOverlay" type="CanvasLayer"]
+layer = 8
+visible = false
+
+[node name="FadeOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.36, 0.62, 0.89, 1)
+
+[node name="LetterboxTop" type="ColorRect" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 36.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.18, 0.22, 0.27, 0.88)
+
+[node name="LetterboxBottom" type="ColorRect" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -90.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.95, 0.92, 0.84, 0.94)
+
+[node name="ContentRow" type="HBoxContainer" parent="LetterboxBottom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 10.0
+offset_right = -28.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextBox" type="VBoxContainer" parent="LetterboxBottom/ContentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="MainTitle" type="Label" parent="LetterboxBottom/ContentRow/TextBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.26, 0.21, 1)
+theme_override_font_sizes/font_size = 24
+text = "LUXURY THEFT AUTO"
+
+[node name="SubTitle" type="Label" parent="LetterboxBottom/ContentRow/TextBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+theme_override_font_sizes/font_size = 14
+text = "WESTHAVEN"
+
+[node name="SkipButton" type="Button" parent="LetterboxBottom/ContentRow"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_skip")
+text = "Skip Intro [Space]"

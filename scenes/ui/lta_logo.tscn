@@ -1,0 +1,105 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_logo_outer"]
+bg_color = Color(0.192, 0.227, 0.275, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.137, 0.161, 0.200, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_logo_inner"]
+bg_color = Color(0.957, 0.925, 0.847, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="LtaLogo" type="Control"]
+custom_minimum_size = Vector2(180, 76)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="OuterFrame" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_logo_outer")
+
+[node name="InnerCream" type="Panel" parent="OuterFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_logo_inner")
+
+[node name="StripeGreen" type="ColorRect" parent="OuterFrame/InnerCream"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -11.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.231, 0.490, 0.357, 1)
+
+[node name="StripeAmber" type="ColorRect" parent="OuterFrame/InnerCream"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 54.0
+offset_top = -11.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.898, 0.663, 0.235, 1)
+
+[node name="LettersRow" type="HBoxContainer" parent="OuterFrame/InnerCream"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="L" type="Label" parent="OuterFrame/InnerCream/LettersRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.749, 0.259, 0.208, 1)
+theme_override_font_sizes/font_size = 38
+text = "L"
+
+[node name="T" type="Label" parent="OuterFrame/InnerCream/LettersRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 38
+text = "T"
+
+[node name="A" type="Label" parent="OuterFrame/InnerCream/LettersRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231, 0.490, 0.357, 1)
+theme_override_font_sizes/font_size = 38
+text = "A"

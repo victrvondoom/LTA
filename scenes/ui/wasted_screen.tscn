@@ -1,0 +1,94 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/wasted_screen_controller.gd" id="1_wasted_ctrl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wasted_card"]
+bg_color = Color(0.95, 0.92, 0.84, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.76, 0.24, 0.20, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_respawn_btn"]
+bg_color = Color(0.76, 0.24, 0.20, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.20, 0.23, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="WastedScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 13
+visible = false
+script = ExtResource("1_wasted_ctrl")
+
+[node name="Tint" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14, 0.14, 0.16, 0.62)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wasted_card")
+
+[node name="Margin" type="MarginContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WastedTitle" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.20, 0.17, 1)
+theme_override_colors/font_outline_color = Color(0.16, 0.18, 0.22, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 44
+text = "WASTED"
+horizontal_alignment = 1
+
+[node name="ReasonLabel" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.25, 0.30, 1)
+theme_override_font_sizes/font_size = 14
+text = "YOU WERE HIT BY TRAFFIC."
+horizontal_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.30, 0.22, 1)
+theme_override_font_sizes/font_size = 12
+text = "Auto-respawn in 5s"
+horizontal_alignment = 1
+
+[node name="RespawnButton" type="Button" parent="Center/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_respawn_btn")
+text = "RESPAWN [Space]"

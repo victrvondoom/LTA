@@ -1,0 +1,55 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1_world_mgr"]
+[ext_resource type="PackedScene" path="res://scenes/world/westhaven.tscn" id="2_westhaven"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/systems/wanted_system.gd" id="4_wanted"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_menu.tscn" id="7_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/intro_overlay.tscn" id="8_intro_ui"]
+[ext_resource type="Script" path="res://scripts/world/intro_cinematic.gd" id="9_intro_ctrl"]
+[ext_resource type="Script" path="res://scripts/systems/witness_system.gd" id="10_witness"]
+[ext_resource type="Script" path="res://scripts/systems/audio_sfx.gd" id="11_audio"]
+[ext_resource type="PackedScene" path="res://scenes/ui/wasted_screen.tscn" id="12_wasted"]
+[ext_resource type="PackedScene" path="res://scenes/world/police_helicopter.tscn" id="13_heli"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_world_mgr")
+
+[node name="Westhaven" parent="." instance=ExtResource("2_westhaven")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.08, 22)
+
+[node name="IntroCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 5.2, 31.5)
+current = true
+fov = 62.0
+far = 300.0
+
+[node name="IntroOverlay" parent="." instance=ExtResource("8_intro_ui")]
+
+[node name="IntroCinematic" type="Node" parent="."]
+script = ExtResource("9_intro_ctrl")
+intro_camera_path = NodePath("../IntroCamera")
+overlay_path = NodePath("../IntroOverlay")
+
+[node name="WantedSystem" type="Node" parent="."]
+script = ExtResource("4_wanted")
+
+[node name="WitnessSystem" type="Node" parent="."]
+script = ExtResource("10_witness")
+
+[node name="AudioSFX" type="Node" parent="."]
+script = ExtResource("11_audio")
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="TitleMenu" parent="." instance=ExtResource("7_title")]
+
+[node name="WastedScreen" parent="." instance=ExtResource("12_wasted")]
+
+[node name="PoliceHelicopter" parent="." instance=ExtResource("13_heli")]

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>LTA 1 — Westhaven Metropolis (Luxury Theft Auto)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d131f; touch-action: none; }
+  #gl { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+  /* Letterbox Cutscene Bars & Vignette */
+  .cutscene-bar {
+    position: fixed; left: 0; width: 100%; height: 0; background: #07090e;
+    z-index: 35; transition: height 0.35s ease; pointer-events: none;
+  }
+  #cut-top { top: 0; }
+  #cut-bot { bottom: 0; }
+  body.in-cutscene .cutscene-bar { height: 9vh; }
+  #cut-caption {
+    position: fixed; bottom: 11.5vh; left: 50%; transform: translateX(-50%);
+    background: rgba(8,12,20,0.88); color: #f6d57a; border: 1px solid rgba(246,213,122,0.55);
+    padding: 8px 18px; border-radius: 6px; font-weight: 800; font-size: 14px; letter-spacing: 0.8px;
+    display: none; z-index: 36; pointer-events: none; text-transform: uppercase;
+  }
+  #hurt-flash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 34; opacity: 0;
+    background: radial-gradient(circle, transparent 55%, rgba(220,30,30,0.65) 100%);
+    transition: opacity 0.14s ease-out;
+  }
+
+  /* World Labels */
+  #signs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .world-sign {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(13, 19, 30, 0.82); color: #f4efe0;
+    border: 1.5px solid rgba(229, 179, 68, 0.72); border-radius: 5px;
+    padding: 2px 7px; font-weight: 800; font-size: 10.5px; letter-spacing: 0.45px;
+    white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+
+  /* Loading Overlay with Luxury LTA Emblem over Dusk Skyline */
+  #boot-overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(16,24,42,0.48), rgba(6,9,16,0.78));
+    backdrop-filter: blur(5px); z-index: 50;
+  }
+  .boot-card {
+    width: min(92vw, 490px); padding: 28px 30px 24px; border-radius: 14px;
+    background: linear-gradient(180deg, #131b2b 0%, #0b101b 100%);
+    border: 2px solid #d4a648; box-shadow: 0 24px 60px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,220,140,0.2);
+    text-align: center; color: #f3eee1;
+  }
+  .lta-logo-svg { width: 174px; height: 92px; display: block; margin: 0 auto 10px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55)); }
+  .boot-title { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #f6d57a; text-shadow: 0 2px 10px rgba(246,213,122,0.35); }
+  .boot-sub { font-size: 11.5px; font-weight: 700; letter-spacing: 2.2px; color: #9db2cc; margin-top: 3px; text-transform: uppercase; }
+  .boot-meter { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(212,166,72,0.28); text-align: left; }
+  .boot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .boot-left { display: flex; align-items: center; gap: 10px; }
+  #boot-spinner { width: 14px; height: 14px; background: #e5a93c; border: 2px solid #fff3cf; transform: rotate(45deg); }
+  #boot-status { font-size: 13px; font-weight: 700; color: #e8eef7; }
+  #boot-pct { font-size: 12.5px; font-weight: 800; color: #f6d57a; }
+  #boot-track { width: 100%; height: 12px; border-radius: 6px; background: #1e283a; border: 1.5px solid #485874; overflow: hidden; margin-bottom: 10px; }
+  #boot-fill { width: 8%; height: 100%; background: linear-gradient(90deg, #2d8659, #e5a93c, #5be9ff); transition: width 0.05s linear; }
+  #boot-tip { font-size: 11.5px; color: #9cb0c9; text-align: center; line-height: 1.4; }
+
+  /* Main Menu & Settings */
+  .overlay-center {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8,12,20,0.44); z-index: 40;
+  }
+  .menu-card {
+    width: min(92vw, 440px); padding: 26px 28px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(16,23,37,0.96) 0%, rgba(10,14,24,0.98) 100%);
+    border: 2px solid #d4a648; box-shadow: 0 24px 60px rgba(0,0,0,0.68);
+    text-align: center; color: #f2ede0;
+  }
+  .menu-sub { font-size: 11.5px; font-weight: 800; color: #67d6ff; letter-spacing: 1.6px; margin: 4px 0 16px; }
+  .menu-btn {
+    width: 100%; padding: 11px 16px; margin: 6px 0; border-radius: 8px; cursor: pointer;
+    border: 1.5px solid rgba(212,166,72,0.55); font-size: 14px; font-weight: 800; letter-spacing: 0.7px;
+    background: #1b2538; color: #eef3fb; transition: transform 0.08s ease, background 0.14s ease;
+  }
+  .menu-btn:hover { background: #26354f; transform: translateY(-1px); }
+  .menu-btn.primary { background: linear-gradient(90deg, #23764d, #2f9664); border-color: #6ee7b7; color: #ffffff; }
+  .menu-btn.danger { background: linear-gradient(90deg, #8e2824, #b83732); border-color: #fca5a5; color: #ffffff; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; font-size: 13px; font-weight: 700; gap: 10px; text-align: left; }
+  .setting-row input[type="range"] { width: 145px; accent-color: #e5a93c; cursor: pointer; }
+  .menu-foot { margin-top: 12px; font-size: 11px; color: #8fa3bd; line-height: 1.45; }
+
+  /* HUD Layout */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 15; display: none; }
+  .hud-bar { position: absolute; top: 12px; left: 12px; display: flex; gap: 7px; align-items: center; pointer-events: auto; flex-wrap: wrap; max-width: 68vw; }
+  .pill-btn {
+    background: rgba(13, 19, 31, 0.88); color: #eef3fb; border: 1.5px solid rgba(212,166,72,0.72);
+    border-radius: 7px; padding: 6px 11px; font-weight: 800; font-size: 12px; pointer-events: auto; cursor: pointer;
+  }
+  .pill-btn.active { background: #1e6e48; border-color: #7ee3b4; color: #fff; }
+  .pill-btn.paused { background: #c98821; border-color: #ffe39b; color: #161006; }
+
+  /* Top-Right Status Cluster: 5 Wanted Stars + Health + Cash + Weapon */
+  .status-right {
+    position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  }
+  .stars-panel {
+    display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px;
+    background: rgba(10,15,24,0.82); border: 1.5px solid rgba(212,166,72,0.5);
+  }
+  .star { width: 22px; height: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65)); }
+  #wanted-sub {
+    background: #b92b27; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    border: 1.5px solid #ffd4c9; display: none; letter-spacing: 0.5px;
+  }
+  .hud-stats {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px;
+    background: rgba(10,15,24,0.84); border: 1.5px solid rgba(112,135,168,0.5); color: #eef3fb; font-size: 12px; font-weight: 800;
+  }
+  #hp-wrap { width: 108px; height: 11px; background: #263142; border-radius: 5px; overflow: hidden; border: 1px solid #485874; }
+  #hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #27ae60, #58d68d); transition: width 0.12s ease; }
+  #cash-badge { color: #7ee39b; font-weight: 900; }
+  #weapon-badge { color: #7cd4ff; font-size: 11px; background: rgba(34,50,74,0.9); padding: 2px 7px; border-radius: 4px; }
+
+  #toast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(13, 19, 31, 0.92); color: #f6d57a; border: 1.5px solid #d4a648;
+    border-radius: 8px; padding: 7px 16px; font-weight: 800; font-size: 13px; display: none; text-align: center;
+  }
+  #prompt {
+    position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%);
+    background: rgba(13, 19, 31, 0.94); color: #fff; border: 1.5px solid #e5a93c;
+    border-radius: 8px; padding: 7px 15px; font-weight: 800; font-size: 12.5px; display: none;
+    white-space: nowrap; pointer-events: auto;
+  }
+  #speed-badge {
+    position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%);
+    background: rgba(10,15,25,0.92); color: #67d6ff; border: 1.5px solid #d4a648;
+    border-radius: 8px; padding: 5px 14px; font-weight: 900; font-size: 14px; display: none;
+  }
+  #controls-hint {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(10,15,25,0.82); color: #d6e0ee; border: 1px solid rgba(130,155,190,0.45);
+    border-radius: 6px; padding: 4px 12px; font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+
+  /* Corner Radar Minimap (Bottom-Left) */
+  #minimap-wrap {
+    position: absolute; left: 14px; bottom: 14px; width: 162px; height: 162px;
+    border-radius: 12px; border: 2px solid #d4a648; background: #0d1624;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.58); overflow: hidden; pointer-events: auto; cursor: pointer;
+  }
+  #minimap-canvas { width: 100%; height: 100%; display: block; }
+  #minimap-tag {
+    position: absolute; bottom: 4px; right: 6px; font-size: 9.5px; font-weight: 900;
+    color: #f6d57a; background: rgba(8,12,20,0.78); padding: 1px 5px; border-radius: 4px;
+  }
+
+  /* Full-Screen Expandable Map Overlay [M] */
+  #fullmap-overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(5,9,16,0.84); z-index: 42;
+  }
+  .fullmap-card {
+    background: #101726; border: 2px solid #d4a648; border-radius: 14px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f2ede0;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.72);
+  }
+  #fullmap-canvas { width: min(82vw, 600px); height: min(70vh, 600px); border: 1.5px solid #485b78; border-radius: 8px; background: #091322; }
+  .map-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; font-weight: 700; color: #c4d2e4; }
+
+  /* Adaptive On-Screen Touch / Click Controls */
+  #touch-controls { position: absolute; inset: 0; pointer-events: none; }
+  .pad-cluster { position: absolute; bottom: 14px; left: 192px; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto; }
+  .pad-toggle { background: rgba(13,19,31,0.88); color: #f6d57a; border: 1.5px solid #d4a648; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .dpad-grid { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 42px); gap: 4px; }
+  .dpad-btn {
+    background: rgba(19, 28, 44, 0.88); color: #eef4fc; border: 1.5px solid rgba(212,166,72,0.7);
+    border-radius: 8px; font-weight: 900; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; pointer-events: auto;
+  }
+  .dpad-btn:active, .dpad-btn.active { background: #e5a93c; color: #161006; }
+
+  .drive-steer-cluster { position: absolute; bottom: 16px; left: 192px; display: none; gap: 7px; pointer-events: auto; }
+  .drive-steer-btn {
+    min-width: 78px; height: 46px; border-radius: 9px; border: 1.5px solid rgba(212,166,72,0.8);
+    background: rgba(19, 28, 44, 0.9); color: #f2f6fc; font-weight: 900; font-size: 12.5px; cursor: pointer; pointer-events: auto;
+  }
+  .drive-steer-btn:active, .drive-steer-btn.active { background: #e5a93c; color: #161006; }
+
+  .action-pad { position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; pointer-events: auto; }
+  .action-row { display: flex; gap: 7px; }
+  .act-btn {
+    min-width: 68px; height: 46px; padding: 0 11px; border-radius: 9px; font-weight: 900; font-size: 12px; cursor: pointer;
+    border: 1.5px solid rgba(212,166,72,0.75); background: rgba(19,28,44,0.9); color: #fff; pointer-events: auto;
+  }
+  .act-btn.fight { background: #962b26; border-color: #fca5a5; }
+  .act-btn.run { background: #b5771b; border-color: #fde68a; }
+  .act-btn.jump { background: #1e6e48; border-color: #6ee7b7; }
+  .act-btn.interact { background: #26598f; border-color: #7dd3fc; display: none; }
+  .act-btn:active, .act-btn.active { filter: brightness(1.22); transform: scale(0.96); }
+
+  #traffic-diag {
+    position: absolute; top: 58px; left: 12px; background: rgba(8,12,20,0.92); color: #c7f0c9;
+    border: 1.5px solid #2b8a5b; border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace;
+    font-size: 10.5px; white-space: pre; display: none;
+  }
+
+  /* WASTED Overlay */
+  #wasted-overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(8,10,16,0.52); z-index: 45;
+  }
+  .wasted-card {
+    width: min(92vw, 410px); padding: 26px 28px; border-radius: 14px;
+    background: #141a28; border: 2.5px solid #dc483f; text-align: center; color: #f6efe2;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.72);
+  }
+  .wasted-title { font-size: 46px; font-weight: 900; letter-spacing: 5px; color: #eb4d44; text-shadow: 0 3px 12px rgba(235,77,68,0.45); }
+  #respawn-fade { position: fixed; inset: 0; background: #090d14; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; z-index: 55; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="signs"></div>
+<div id="cut-top" class="cutscene-bar"></div>
+<div id="cut-bot" class="cutscene-bar"></div>
+<div id="cut-caption"></div>
+<div id="hurt-flash"></div>
+
+<!-- Reusable Premium LTA Crest Emblem -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe599"/>
+      <stop offset="50%" stop-color="#d4a648"/>
+      <stop offset="100%" stop-color="#8c621c"/>
+    </linearGradient>
+    <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#19253a"/>
+      <stop offset="100%" stop-color="#0b111c"/>
+    </linearGradient>
+    <g id="lta-logo-mark" viewBox="0 0 240 120">
+      <path d="M18 14 L222 14 L212 96 L120 112 L28 96 Z" fill="url(#shieldBg)" stroke="url(#goldGrad)" stroke-width="5"/>
+      <path d="M30 24 L210 24 L203 86 L120 100 L37 86 Z" fill="none" stroke="rgba(255,229,153,0.28)" stroke-width="1.5"/>
+      <rect x="44" y="80" width="152" height="7" rx="3.5" fill="url(#goldGrad)"/>
+      <text x="50" y="71" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="52" fill="#e6493c" letter-spacing="2">L</text>
+      <text x="95" y="71" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="52" fill="#f7f1de" letter-spacing="2">T</text>
+      <text x="141" y="71" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="52" fill="#46b87f" letter-spacing="2">A</text>
+      <polygon points="200,34 208,43 200,52 192,43" fill="#63e6ff"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- Centered Premium Logo Loading Screen -->
+<div id="boot-overlay">
+  <div class="boot-card">
+    <svg class="lta-logo-svg" viewBox="0 0 240 120"><use href="#lta-logo-mark"/></svg>
+    <div class="boot-title">LUXURY THEFT AUTO</div>
+    <div class="boot-sub">LTA 1 — WESTHAVEN METROPOLIS</div>
+    <div class="boot-meter">
+      <div class="boot-row">
+        <div class="boot-left"><div id="boot-spinner"></div><span id="boot-status">Initializing Metropolis Engine...</span></div>
+        <span id="boot-pct">12%</span>
+      </div>
+      <div id="boot-track"><div id="boot-fill"></div></div>
+      <div id="boot-tip">Skyscrapers • Bayfront Arena • 5★ Police Chases • Bank Heists • Military Airbase &amp; 5 Flyable Jets</div>
+    </div>
+  </div>
+</div>
+
+<!-- Title Menu Overlay -->
+<div id="title-overlay" class="overlay-center" style="display:none">
+  <div id="title-card" class="menu-card">
+    <svg class="lta-logo-svg" viewBox="0 0 240 120"><use href="#lta-logo-mark"/></svg>
+    <div class="boot-title">LUXURY THEFT AUTO</div>
+    <div class="menu-sub">1600M WATERFRONT • 5★ WANTED • JETS &amp; HEISTS</div>
+    <button id="btn-start" class="menu-btn primary">START GAME</button>
+    <button id="btn-cycle-time-menu" class="menu-btn">SKY PRESET: DUSK NEON</button>
+    <button id="btn-settings" class="menu-btn">AUDIO &amp; CONTROLS</button>
+    <div class="menu-foot">Walk / Drive / Fly Jets [E] • Fight [F / Click] • Shops [E / 1-2] • Bank Heist • Stunt Ramps • Map [M]</div>
+  </div>
+  <div id="settings-card" class="menu-card" style="display:none">
+    <div class="boot-title" style="font-size:20px;margin-bottom:10px">AUDIO &amp; SETTINGS</div>
+    <div class="setting-row"><span>Master Volume</span><input id="vol-master" type="range" min="0" max="100" value="80"/></div>
+    <div class="setting-row"><span>Music &amp; Ambience</span><input id="vol-music" type="range" min="0" max="100" value="65"/></div>
+    <div class="setting-row"><span>SFX &amp; Engines</span><input id="vol-sfx" type="range" min="0" max="100" value="85"/></div>
+    <button id="btn-settings-back" class="menu-btn primary" style="margin-top:12px">BACK TO MENU</button>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div id="pause-overlay" class="overlay-center" style="display:none">
+  <div class="menu-card">
+    <div class="boot-title" style="font-size:22px;margin-bottom:12px">GAME PAUSED</div>
+    <button id="btn-resume" class="menu-btn primary">▶ RESUME GAME</button>
+    <button id="btn-open-map-pause" class="menu-btn">🗺 VIEW FULL MAP [M]</button>
+    <button id="btn-restart" class="menu-btn">↺ RESTART WESTHAVEN</button>
+    <button id="btn-title" class="menu-btn">MAIN MENU</button>
+  </div>
+</div>
+
+<!-- Full-Screen Large Map Overlay [M] -->
+<div id="fullmap-overlay">
+  <div class="fullmap-card">
+    <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+      <span style="font-weight:900;color:#f6d57a;letter-spacing:1px">WESTHAVEN METROPOLIS — STRATEGIC MAP (1600×1600m)</span>
+      <button id="btn-close-map" class="pill-btn active">CLOSE [M]</button>
+    </div>
+    <canvas id="fullmap-canvas" width="600" height="600"></canvas>
+    <div class="map-legend">
+      <span style="color:#67d6ff">▲ Player</span>
+      <span style="color:#ffd12e">■ Bank ($25K)</span>
+      <span style="color:#2ecc71">■ Shops [E / 1-2]</span>
+      <span style="color:#ff4d4d">■ Military Base (5★ / 5 Jets)</span>
+      <span style="color:#60a5fa">● Police</span>
+      <span style="color:#fbbf24">● Stunt Ramps</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+      <button id="warp-plaza" class="pill-btn">📍 Downtown Plaza</button>
+      <button id="warp-bank" class="pill-btn">🏦 National Bank</button>
+      <button id="warp-shop" class="pill-btn">🛒 24/7 Shop</button>
+      <button id="warp-arena" class="pill-btn">🌊 Bayfront Arena &amp; Pier</button>
+      <button id="warp-mil" class="pill-btn" style="border-color:#ef4444;color:#fca5a5">✈ Military Gate (Danger)</button>
+    </div>
+  </div>
+</div>
+
+<!-- WASTED Overlay -->
+<div id="wasted-overlay">
+  <div class="wasted-card">
+    <div class="wasted-title">WASTED</div>
+    <div id="wasted-reason" style="font-weight:800;margin:8px 0 4px">YOU WERE KNOCKED OUT.</div>
+    <div id="wasted-countdown" style="font-size:12px;color:#9eb0c8;margin-bottom:14px">Press RESPAWN or Space (auto-respawn in 5s)</div>
+    <button id="btn-respawn" class="menu-btn danger">RESPAWN AT HOSPITAL [Space]</button>
+  </div>
+</div>
+
+<!-- In-Game HUD -->
+<div id="hud">
+  <div class="hud-bar">
+    <span id="zone-badge" class="pill-btn">LTA 1 — Downtown Financial</span>
+    <button id="hud-pause-btn" class="pill-btn">II PAUSE</button>
+    <button id="btn-time-mode" class="pill-btn">🌆 DUSK [T]</button>
+    <button id="btn-map-hud" class="pill-btn">🗺 MAP [M]</button>
+    <button id="btn-ctrl-mode" class="pill-btn">Controls: BOTH</button>
+  </div>
+
+  <div class="status-right">
+    <div class="stars-panel">
+      <svg class="star" viewBox="0 0 24 24"><polygon id="star1" points="12,2 15,9 22,9.5 16.8,14 18.5,21 12,17.2 5.5,21 7.2,14 2,9.5 9,9" fill="rgba(75,90,115,0.45)" stroke="#111" stroke-width="1.2"/></svg>
+      <svg class="star" viewBox="0 0 24 24"><polygon id="star2" points="12,2 15,9 22,9.5 16.8,14 18.5,21 12,17.2 5.5,21 7.2,14 2,9.5 9,9" fill="rgba(75,90,115,0.45)" stroke="#111" stroke-width="1.2"/></svg>
+      <svg class="star" viewBox="0 0 24 24"><polygon id="star3" points="12,2 15,9 22,9.5 16.8,14 18.5,21 12,17.2 5.5,21 7.2,14 2,9.5 9,9" fill="rgba(75,90,115,0.45)" stroke="#111" stroke-width="1.2"/></svg>
+      <svg class="star" viewBox="0 0 24 24"><polygon id="star4" points="12,2 15,9 22,9.5 16.8,14 18.5,21 12,17.2 5.5,21 7.2,14 2,9.5 9,9" fill="rgba(75,90,115,0.45)" stroke="#111" stroke-width="1.2"/></svg>
+      <svg class="star" viewBox="0 0 24 24"><polygon id="star5" points="12,2 15,9 22,9.5 16.8,14 18.5,21 12,17.2 5.5,21 7.2,14 2,9.5 9,9" fill="rgba(75,90,115,0.45)" stroke="#111" stroke-width="1.2"/></svg>
+    </div>
+    <div id="wanted-sub">1★ POLICE PURSUIT</div>
+    <div class="hud-stats">
+      <span>HP</span>
+      <div id="hp-wrap"><div id="hp-fill"></div></div>
+      <span id="hp-text">100</span>
+      <span id="cash-badge">$1,500</span>
+      <span id="weapon-badge">FISTS</span>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Live Radar Minimap -->
+  <div id="minimap-wrap" title="Click or press [M] for Full Map">
+    <canvas id="minimap-canvas" width="162" height="162"></canvas>
+    <div id="minimap-tag">RADAR [M]</div>
+  </div>
+
+  <div id="traffic-diag"></div>
+  <div id="toast"></div>
+  <div id="speed-badge">0 KM/H</div>
+  <div id="prompt"></div>
+  <div id="controls-hint">WASD/Arrows Move • Shift Run • E Car/Jet/Rob • 1/2 Buy • F Fight • M Map • T Sky</div>
+
+  <!-- On-Screen Touch / Click Controls -->
+  <div id="touch-controls">
+    <div id="virtual-dpad" class="pad-cluster">
+      <button id="pad-layout-btn" class="pad-toggle">ARROW PAD</button>
+      <div class="dpad-grid">
+        <div></div><button id="v-up" class="dpad-btn">↑</button><div></div>
+        <button id="v-left" class="dpad-btn">←</button><button id="v-down" class="dpad-btn">↓</button><button id="v-right" class="dpad-btn">→</button>
+      </div>
+    </div>
+    <div id="drive-steer-pad" class="drive-steer-cluster">
+      <button id="v-steer-left" class="drive-steer-btn">← STEER</button>
+      <button id="v-steer-right" class="drive-steer-btn">STEER →</button>
+      <button id="v-pitch-up" class="drive-steer-btn" style="display:none;background:#1e4d6b">CLIMB ↑</button>
+      <button id="v-pitch-down" class="drive-steer-btn" style="display:none;background:#1e4d6b">DIVE ↓</button>
+    </div>
+    <div id="foot-actions" class="action-pad">
+      <div class="action-row">
+        <button id="btn-buy-1" class="act-btn" style="display:none;background:#1c6648">[1] SNACK $50</button>
+        <button id="btn-buy-2" class="act-btn" style="display:none;background:#264b75">[2] RIFLE $450</button>
+        <button id="btn-interact" class="act-btn interact">INTERACT [E]</button>
+      </div>
+      <div class="action-row">
+        <button id="btn-fight" class="act-btn fight">FIGHT [F]</button>
+        <button id="btn-run" class="act-btn run">RUN</button>
+        <button id="btn-jump" class="act-btn jump">JUMP</button>
+      </div>
+    </div>
+    <div id="drive-actions" class="action-pad" style="display:none">
+      <button id="btn-exit-car" class="act-btn fight" style="width:100%">EXIT VEHICLE [E]</button>
+      <div class="action-row">
+        <button id="v-brake" class="act-btn run">BRAKE</button>
+        <button id="v-accel" class="act-btn jump">ACCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="respawn-fade"></div>
+
+<script src="./lta_textures.js"></script>
+<script src="./lta_world.js"></script>
+<script src="./preview.js"></script>
+</body>
+</html>

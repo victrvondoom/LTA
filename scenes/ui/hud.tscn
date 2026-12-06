@@ -1,0 +1,487 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="1_hud_ctrl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_normal"]
+bg_color = Color(0.231, 0.490, 0.357, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_hover"]
+bg_color = Color(0.278, 0.569, 0.420, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_pressed"]
+bg_color = Color(0.180, 0.388, 0.282, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_escape_pill"]
+bg_color = Color(0.749, 0.259, 0.208, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast_card"]
+bg_color = Color(0.957, 0.925, 0.847, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.898, 0.663, 0.235, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt_card"]
+bg_color = Color(0.957, 0.925, 0.847, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.231, 0.490, 0.357, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vbtn_cream"]
+bg_color = Color(0.957, 0.925, 0.847, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vbtn_amber"]
+bg_color = Color(0.898, 0.663, 0.235, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vbtn_red"]
+bg_color = Color(0.749, 0.259, 0.208, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.192, 0.227, 0.275, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HUD" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+visible = false
+script = ExtResource("1_hud_ctrl")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="LeftCol" type="HBoxContainer" parent="MarginContainer/RootVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TownLabel" type="Label" parent="MarginContainer/RootVBox/TopBar/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_colors/font_outline_color = Color(0.192, 0.227, 0.275, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "LTA 1 — WESTHAVEN"
+
+[node name="PauseButton" type="Button" parent="MarginContainer/RootVBox/TopBar/LeftCol"]
+custom_minimum_size = Vector2(104, 30)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_colors/font_hover_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pause_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_pressed")
+text = "II PAUSE"
+
+[node name="CtrlModeButton" type="Button" parent="MarginContainer/RootVBox/TopBar/LeftCol"]
+custom_minimum_size = Vector2(118, 28)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+text = "Controls: BOTH"
+
+[node name="RightCol" type="VBoxContainer" parent="MarginContainer/RootVBox/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="WantedBox" type="HBoxContainer" parent="MarginContainer/RootVBox/TopBar/RightCol"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="StarSlot1" type="Control" parent="MarginContainer/RootVBox/TopBar/RightCol/WantedBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StarPoly" type="Polygon2D" parent="MarginContainer/RootVBox/TopBar/RightCol/WantedBox/StarSlot1"]
+position = Vector2(17, 17)
+color = Color(0.28, 0.3, 0.35, 0.35)
+polygon = PackedVector2Array(0, -15, 4.4, -5.2, 15, -4.9, 6.8, 2.1, 9.4, 12.7, 0, 6.8, -9.4, 12.7, -6.8, 2.1, -15, -4.9, -4.4, -5.2)
+
+[node name="StarSlot2" type="Control" parent="MarginContainer/RootVBox/TopBar/RightCol/WantedBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StarPoly" type="Polygon2D" parent="MarginContainer/RootVBox/TopBar/RightCol/WantedBox/StarSlot2"]
+position = Vector2(17, 17)
+color = Color(0.28, 0.3, 0.35, 0.35)
+polygon = PackedVector2Array(0, -15, 4.4, -5.2, 15, -4.9, 6.8, 2.1, 9.4, 12.7, 0, 6.8, -9.4, 12.7, -6.8, 2.1, -15, -4.9, -4.4, -5.2)
+
+[node name="EscapeLabel" type="Label" parent="MarginContainer/RootVBox/TopBar/RightCol"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_colors/font_outline_color = Color(0.192, 0.227, 0.275, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_escape_pill")
+text = "EVADING: 10s"
+horizontal_alignment = 2
+
+[node name="TrafficDiagLabel" type="Label" parent="MarginContainer/RootVBox"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_toast_card")
+text = "TRAFFIC DIAG [F9]"
+
+[node name="ToastLabel" type="Label" parent="MarginContainer/RootVBox"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_toast_card")
+text = ""
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TouchRow" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="DriveSteerPad" type="HBoxContainer" parent="MarginContainer/RootVBox/TouchRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 8
+
+[node name="SteerLeftBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/DriveSteerPad"]
+custom_minimum_size = Vector2(78, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_amber")
+text = "← STEER"
+
+[node name="SteerRightBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/DriveSteerPad"]
+custom_minimum_size = Vector2(78, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_amber")
+text = "STEER →"
+
+[node name="PadWrap" type="VBoxContainer" parent="MarginContainer/RootVBox/TouchRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="LayoutToggle" type="Button" parent="MarginContainer/RootVBox/TouchRow/PadWrap"]
+custom_minimum_size = Vector2(96, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+text = "ARROW PAD"
+
+[node name="PadGrid" type="GridContainer" parent="MarginContainer/RootVBox/TouchRow/PadWrap"]
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="PadBlankL" type="Control" parent="MarginContainer/RootVBox/TouchRow/PadWrap/PadGrid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="UpBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/PadWrap/PadGrid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_amber")
+text = "↑"
+
+[node name="PadBlankR" type="Control" parent="MarginContainer/RootVBox/TouchRow/PadWrap/PadGrid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/PadWrap/PadGrid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_amber")
+text = "←"
+
+[node name="DownBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/PadWrap/PadGrid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_amber")
+text = "↓"
+
+[node name="RightBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/PadWrap/PadGrid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_cream")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_amber")
+text = "→"
+
+[node name="TouchSpacer" type="Control" parent="MarginContainer/RootVBox/TouchRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ActionWrap" type="VBoxContainer" parent="MarginContainer/RootVBox/TouchRow"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="InteractBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/ActionWrap"]
+visible = false
+custom_minimum_size = Vector2(158, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_red")
+text = "INTERACT [E]"
+
+[node name="ActionRow" type="HBoxContainer" parent="MarginContainer/RootVBox/TouchRow/ActionWrap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RunBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/ActionWrap/ActionRow"]
+custom_minimum_size = Vector2(76, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_amber")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_red")
+text = "RUN"
+
+[node name="JumpBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/ActionWrap/ActionRow"]
+custom_minimum_size = Vector2(76, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_pressed")
+text = "JUMP"
+
+[node name="DriveActions" type="VBoxContainer" parent="MarginContainer/RootVBox/TouchRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ExitCarBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/DriveActions"]
+custom_minimum_size = Vector2(158, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_red")
+text = "EXIT VEHICLE [E]"
+
+[node name="DriveBtnRow" type="HBoxContainer" parent="MarginContainer/RootVBox/TouchRow/DriveActions"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="BrakeBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/DriveActions/DriveBtnRow"]
+custom_minimum_size = Vector2(76, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_vbtn_amber")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vbtn_red")
+text = "BRAKE"
+
+[node name="AccelBtn" type="Button" parent="MarginContainer/RootVBox/TouchRow/DriveActions/DriveBtnRow"]
+custom_minimum_size = Vector2(76, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_pressed")
+text = "ACCEL"
+
+[node name="BottomCol" type="VBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SpeedLabel" type="Label" parent="MarginContainer/RootVBox/BottomCol"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_toast_card")
+text = "0 KM/H"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="MarginContainer/RootVBox/BottomCol"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.192, 0.227, 0.275, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_prompt_card")
+text = "PRESS E TO TAKE"
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="MarginContainer/RootVBox/BottomCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.847, 0.92)
+theme_override_colors/font_outline_color = Color(0.192, 0.227, 0.275, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "WASD / Arrows Move | Ctrl Walk | Shift/RUN | Space/JUMP | E Interact | F6-F9 | Esc Pause"
+horizontal_alignment = 1

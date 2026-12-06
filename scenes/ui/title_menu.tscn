@@ -1,0 +1,408 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_menu_controller.gd" id="1_title_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/ui/lta_logo.tscn" id="2_lta_logo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cream_card"]
+bg_color = Color(0.95, 0.92, 0.84, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.28, 0.34, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_green"]
+bg_color = Color(0.24, 0.54, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.22, 0.27, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_slate"]
+bg_color = Color(0.28, 0.36, 0.44, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.22, 0.27, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prog_fill"]
+bg_color = Color(0.88, 0.64, 0.22, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="TitleMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 14
+script = ExtResource("1_title_ctrl")
+
+[node name="BootPanel" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14, 0.22, 0.30, 0.36)
+
+[node name="Center" type="CenterContainer" parent="BootPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BootCard" type="PanelContainer" parent="BootPanel/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cream_card")
+
+[node name="Margin" type="MarginContainer" parent="BootPanel/Center/BootCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="BootPanel/Center/BootCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LtaLogo" parent="BootPanel/Center/BootCard/Margin/VBox" instance=ExtResource("2_lta_logo")]
+layout_mode = 2
+
+[node name="Brand" type="Label" parent="BootPanel/Center/BootCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.26, 0.21, 1)
+theme_override_font_sizes/font_size = 26
+text = "LUXURY THEFT AUTO"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="BootPanel/Center/BootCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.25, 0.30, 1)
+theme_override_font_sizes/font_size = 14
+text = "LTA 1 — WESTHAVEN"
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="BootPanel/Center/BootCard/Margin/VBox"]
+layout_mode = 2
+
+[node name="HeaderRow" type="HBoxContainer" parent="BootPanel/Center/BootCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpinnerHolder" type="Control" parent="BootPanel/Center/BootCard/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+
+[node name="SpinnerPoly" type="Polygon2D" parent="BootPanel/Center/BootCard/Margin/VBox/HeaderRow/SpinnerHolder"]
+position = Vector2(11, 11)
+color = Color(0.24, 0.54, 0.36, 1)
+polygon = PackedVector2Array(0, -8, 8, 0, 0, 8, -8, 0)
+
+[node name="StatusLabel" type="Label" parent="BootPanel/Center/BootCard/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+theme_override_font_sizes/font_size = 14
+text = "Initializing LTA 1..."
+
+[node name="ProgressBar" type="ProgressBar" parent="BootPanel/Center/BootCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_prog_fill")
+
+[node name="TipLabel" type="Label" parent="BootPanel/Center/BootCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.32, 0.24, 1)
+theme_override_font_sizes/font_size = 12
+text = "Tip: Press E near any Westhaven car to steal and drive!"
+horizontal_alignment = 1
+
+[node name="MenuRoot" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14, 0.22, 0.30, 0.28)
+
+[node name="Center" type="CenterContainer" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainCard" type="PanelContainer" parent="MenuRoot/Center"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cream_card")
+
+[node name="Margin" type="MarginContainer" parent="MenuRoot/Center/MainCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="MenuRoot/Center/MainCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LtaLogo" parent="MenuRoot/Center/MainCard/Margin/VBox" instance=ExtResource("2_lta_logo")]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.26, 0.21, 1)
+theme_override_font_sizes/font_size = 24
+text = "LUXURY THEFT AUTO"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+theme_override_font_sizes/font_size = 14
+text = "LTA 1 — WESTHAVEN"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.50, 0.36, 1)
+theme_override_font_sizes/font_size = 11
+text = "LOW-POLY SANDBOX STARTER"
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_green")
+text = "START GAME"
+
+[node name="SettingsButton" type="Button" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "SETTINGS"
+
+[node name="CreditsButton" type="Button" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "CREDITS"
+
+[node name="Footer" type="Label" parent="MenuRoot/Center/MainCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.34, 0.38, 1)
+theme_override_font_sizes/font_size = 11
+text = "WASD / Arrows · E Steal/Drive Cars · 1★ Police · 2★ Helicopter"
+horizontal_alignment = 1
+
+[node name="SettingsCard" type="PanelContainer" parent="MenuRoot/Center"]
+visible = false
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cream_card")
+
+[node name="Margin" type="MarginContainer" parent="MenuRoot/Center/SettingsCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="MenuRoot/Center/SettingsCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+theme_override_font_sizes/font_size = 22
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="SensRow" type="HBoxContainer" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/SensRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "Mouse Sensitivity"
+
+[node name="SensSlider" type="HSlider" parent="MenuRoot/Center/SettingsCard/Margin/VBox/SensRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.001
+max_value = 0.006
+step = 0.0002
+value = 0.0028
+
+[node name="SensValue" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/SensRow"]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "1.0x"
+horizontal_alignment = 2
+
+[node name="VolRow" type="HBoxContainer" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/VolRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "Master Volume"
+
+[node name="VolSlider" type="HSlider" parent="MenuRoot/Center/SettingsCard/Margin/VBox/VolRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="VolValue" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/VolRow"]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "Music / Ambience"
+
+[node name="MusicSlider" type="HSlider" parent="MenuRoot/Center/SettingsCard/Margin/VBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.65
+
+[node name="MusicValue" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "65%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "SFX Volume"
+
+[node name="SfxSlider" type="HSlider" parent="MenuRoot/Center/SettingsCard/Margin/VBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SfxValue" type="Label" parent="MenuRoot/Center/SettingsCard/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+text = "85%"
+horizontal_alignment = 2
+
+[node name="ControlsCheck" type="CheckButton" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.24, 0.29, 1)
+button_pressed = true
+text = "Show Control Guide on HUD"
+
+[node name="FullscreenButton" type="Button" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slate")
+text = "Toggle Fullscreen"
+
+[node name="BackButton" type="Button" parent="MenuRoot/Center/SettingsCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_green")
+text = "Back"
+
+[node name="CreditsCard" type="PanelContainer" parent="MenuRoot/Center"]
+visible = false
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cream_card")
+
+[node name="Margin" type="MarginContainer" parent="MenuRoot/Center/CreditsCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="MenuRoot/Center/CreditsCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="MenuRoot/Center/CreditsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.26, 0.21, 1)
+theme_override_font_sizes/font_size = 22
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="MenuRoot/Center/CreditsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.26, 0.31, 1)
+theme_override_font_sizes/font_size = 13
+text = "LUXURY THEFT AUTO — LTA 1: WESTHAVEN
+Original Low-Poly 3D Sandbox Game
+
+Westhaven World: 6 Connected Districts
+Living Civilians, Police, Drivable Cars & 2-Star Helicopter
+Engine: Godot 4.7.2 + GL Compatibility & Web Preview"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="MenuRoot/Center/CreditsCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_green")
+text = "Back"
