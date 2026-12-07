@@ -39,30 +39,25 @@
     white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
   }
 
-  /* Loading Overlay with Luxury LTA Emblem over Dusk Skyline */
+  /* Logo-first startup: the city stays out of view until play is ready. */
   #boot-overlay {
-    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(16,24,42,0.48), rgba(6,9,16,0.78));
-    backdrop-filter: blur(5px); z-index: 50;
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+    background: radial-gradient(ellipse at 50% 38%, #1a2130 0%, #0b1019 46%, #06080d 85%);
+    z-index: 50;
   }
-  .boot-card {
-    width: min(92vw, 490px); padding: 28px 30px 24px; border-radius: 14px;
-    background: linear-gradient(180deg, #131b2b 0%, #0b101b 100%);
-    border: 2px solid #d4a648; box-shadow: 0 24px 60px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,220,140,0.2);
-    text-align: center; color: #f3eee1;
-  }
-  .lta-logo-svg { width: 174px; height: 92px; display: block; margin: 0 auto 10px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55)); }
-  .boot-title { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #f6d57a; text-shadow: 0 2px 10px rgba(246,213,122,0.35); }
-  .boot-sub { font-size: 11.5px; font-weight: 700; letter-spacing: 2.2px; color: #9db2cc; margin-top: 3px; text-transform: uppercase; }
-  .boot-meter { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(212,166,72,0.28); text-align: left; }
-  .boot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-  .boot-left { display: flex; align-items: center; gap: 10px; }
-  #boot-spinner { width: 14px; height: 14px; background: #e5a93c; border: 2px solid #fff3cf; transform: rotate(45deg); }
-  #boot-status { font-size: 13px; font-weight: 700; color: #e8eef7; }
-  #boot-pct { font-size: 12.5px; font-weight: 800; color: #f6d57a; }
-  #boot-track { width: 100%; height: 12px; border-radius: 6px; background: #1e283a; border: 1.5px solid #485874; overflow: hidden; margin-bottom: 10px; }
-  #boot-fill { width: 8%; height: 100%; background: linear-gradient(90deg, #2d8659, #e5a93c, #5be9ff); transition: width 0.05s linear; }
-  #boot-tip { font-size: 11.5px; color: #9cb0c9; text-align: center; line-height: 1.4; }
+  .boot-card { width: min(100%, 440px); text-align: center; }
+  .lta-logo-svg { display: block; width: 174px; height: auto; margin: 0 auto 10px; }
+  .boot-logo { width: min(72vw, 310px); max-height: 38vh; margin: 0 auto 16px; }
+  .boot-title { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #f6d57a; }
+  .boot-sub { font-size: clamp(10px, 2.8vw, 13px); font-weight: 700; letter-spacing: 0.26em; color: #adbacb; text-transform: uppercase; }
+  .boot-meter { width: min(100%, 330px); margin: clamp(20px, 5vh, 38px) auto 0; text-align: left; }
+  .boot-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+  #boot-status { font-size: 12px; color: #b9c5d3; }
+  #boot-pct { font-size: 13px; font-weight: 800; color: #f6d57a; font-variant-numeric: tabular-nums; }
+  #boot-track { width: 100%; height: 3px; border-radius: 2px; background: #424957; overflow: hidden; }
+  #boot-fill { width: 1%; height: 100%; background: #f6d57a; transition: width 140ms ease-out; }
+  #boot-overlay[data-failed] #boot-status { color: #ffc3b1; }
+  @media (prefers-reduced-motion: reduce) { #boot-fill { transition: none; } }
 
   /* Main Menu & Settings */
   .overlay-center {
@@ -229,53 +224,50 @@
 <div id="cut-caption"></div>
 <div id="hurt-flash"></div>
 
-<!-- Reusable Premium LTA Crest Emblem -->
-<svg style="display:none" aria-hidden="true">
+<!-- Original, resolution-independent LTA mark reused in the browser menu. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffe599"/>
-      <stop offset="50%" stop-color="#d4a648"/>
-      <stop offset="100%" stop-color="#8c621c"/>
+    <linearGradient id="lta-gold" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff1b8"/>
+      <stop offset="1" stop-color="#bd873c"/>
     </linearGradient>
-    <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#19253a"/>
-      <stop offset="100%" stop-color="#0b111c"/>
-    </linearGradient>
-    <g id="lta-logo-mark" viewBox="0 0 240 120">
-      <path d="M18 14 L222 14 L212 96 L120 112 L28 96 Z" fill="url(#shieldBg)" stroke="url(#goldGrad)" stroke-width="5"/>
-      <path d="M30 24 L210 24 L203 86 L120 100 L37 86 Z" fill="none" stroke="rgba(255,229,153,0.28)" stroke-width="1.5"/>
-      <rect x="44" y="80" width="152" height="7" rx="3.5" fill="url(#goldGrad)"/>
-      <text x="50" y="71" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="52" fill="#e6493c" letter-spacing="2">L</text>
-      <text x="95" y="71" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="52" fill="#f7f1de" letter-spacing="2">T</text>
-      <text x="141" y="71" font-family="Segoe UI, Arial Black, sans-serif" font-weight="900" font-size="52" fill="#46b87f" letter-spacing="2">A</text>
-      <polygon points="200,34 208,43 200,52 192,43" fill="#63e6ff"/>
-    </g>
+    <symbol id="lta-logo-mark" viewBox="0 0 300 140">
+      <path d="M28 13H272L289 31L279 103L150 128L21 103L11 31Z"
+        fill="#101622" stroke="url(#lta-gold)" stroke-width="4"/>
+      <path d="M30 23H270L278 34L269 94L150 117L31 94L22 34Z"
+        fill="none" stroke="#d6a65a" stroke-opacity=".38"/>
+      <g fill="url(#lta-gold)">
+        <path d="M52 42h15v39h36v13H52z"/>
+        <path d="M111 42h62v13h-23v39h-16V55h-23z"/>
+        <path fill-rule="evenodd" d="M195 42h22l31 52h-18l-6-11h-36l-6 11h-17zm12 13-12 16h22z"/>
+      </g>
+      <path d="M126 105h48" stroke="#d5a558" stroke-width="2"/>
+    </symbol>
   </defs>
 </svg>
 
-<!-- Centered Premium Logo Loading Screen -->
 <div id="boot-overlay">
   <div class="boot-card">
-    <svg class="lta-logo-svg" viewBox="0 0 240 120"><use href="#lta-logo-mark"/></svg>
-    <div class="boot-title">LUXURY THEFT AUTO</div>
-    <div class="boot-sub">LTA 1 — WESTHAVEN METROPOLIS</div>
+    <svg class="lta-logo-svg boot-logo" viewBox="0 0 300 140" role="img" aria-label="LTA"><use href="#lta-logo-mark"/></svg>
+    <div class="boot-sub">Westhaven Metropolis</div>
     <div class="boot-meter">
       <div class="boot-row">
-        <div class="boot-left"><div id="boot-spinner"></div><span id="boot-status">Initializing Metropolis Engine...</span></div>
-        <span id="boot-pct">12%</span>
+        <span id="boot-status" role="status">Starting Westhaven…</span>
+        <span id="boot-pct" aria-hidden="true">1%</span>
       </div>
-      <div id="boot-track"><div id="boot-fill"></div></div>
-      <div id="boot-tip">Skyscrapers • Bayfront Arena • 5★ Police Chases • Bank Heists • Military Airbase &amp; 5 Flyable Jets</div>
+      <div id="boot-track" role="progressbar" aria-label="Loading Westhaven" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1"><div id="boot-fill"></div></div>
     </div>
   </div>
 </div>
+<noscript><p style="position:fixed;bottom:1rem;left:1rem;color:white;z-index:51">JavaScript is required to start LTA.</p></noscript>
 
 <!-- Title Menu Overlay -->
 <div id="title-overlay" class="overlay-center" style="display:none">
   <div id="title-card" class="menu-card">
-    <svg class="lta-logo-svg" viewBox="0 0 240 120"><use href="#lta-logo-mark"/></svg>
+    <svg class="lta-logo-svg" viewBox="0 0 300 140"><use href="#lta-logo-mark"/></svg>
     <div class="boot-title">LUXURY THEFT AUTO</div>
     <div class="menu-sub">1600M WATERFRONT • 5★ WANTED • JETS &amp; HEISTS</div>
+    <div class="menu-sub" id="player-name"></div>
     <button id="btn-start" class="menu-btn primary">START GAME</button>
     <button id="btn-cycle-time-menu" class="menu-btn">SKY PRESET: DUSK NEON</button>
     <button id="btn-settings" class="menu-btn">AUDIO &amp; CONTROLS</button>

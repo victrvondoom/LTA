@@ -12,7 +12,7 @@
   - Live `162×162px` bottom-left Radar (`#minimap-canvas`) showing roads, buildings, player heading, police, storable shops/bank, and the red Fort Westhaven perimeter.
   - Full-screen Strategic Map (`[M]`): click land or choose a landmark to set a GPS destination. The purple route follows land and bridges, reroutes as you move, and appears on the radar. Setting a route never teleports the player or changes the wanted level.
 - **Original LTA Shield Logo, Loading Screen & Mini-Cutscenes (`preview/index.html`, `preview/preview.js`)**:
-  - Metallic obsidian-and-gold `LTA` shield emblem (`#lta-logo-mark`), cinematic letterboxed cutscenes (`#cut-top` / `#cut-bot`, `Space` skip) for **Shop Robbery**, **$25,000 National Bank Heist**, and slow-motion **Stunt Jumps**.
+  - The browser opens on a centered original `LTA` crest and a thin 1%–100% startup bar. Play as **Mason Reed**. Cinematic letterboxed cutscenes (`#cut-top` / `#cut-bot`, `Space` skip) for **Shop Robbery**, **$25,000 National Bank Heist**, and slow-motion **Stunt Jumps**.
 - **Shops (`[1]/[2]` & `[E]`), Vehicles (`CAR_1..12`), Combat (`[F]`/Click) & Fort Westhaven Airbase (`JET_1..5`)**:
   - **4 Shops** (`SHOP_PLAZA`, `SHOP_CAFE`, `SHOP_TECH`, `SHOP_HARBOR`): buy **Energy Snack** (`[1]`, `-$50`, `+40 HP`), buy **Tactical Rifle + Armor** (`[2]`, `-$450`, `100 HP`, unlocks Rifle), or press `[E]` to rob for cash + `2★`.
   - **12 Driveable Vehicles (`CAR_1..12`)**: Press `[E]` to smash the auto-glass window with 3D ice-blue shard particles, drive with chassis pitch/roll lean, headlight cones, drift tire smoke, and safe exit.

@@ -1,10 +1,27 @@
 // LTA 1 — Realistic Waterfront Metropolis Engine, 5-Star Chases, Combat, Shops/Bank, Jets & Radar Minimap
-(() => {
+(async () => {
   "use strict";
+  const bootOverlay = document.getElementById("boot-overlay");
+  const bootFill = document.getElementById("boot-fill");
+  const bootPct = document.getElementById("boot-pct");
+  const bootStatus = document.getElementById("boot-status");
+  const bootTrack = document.getElementById("boot-track");
+  const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  function setBoot(pct, message) {
+    bootFill.style.width = pct + "%";
+    bootPct.textContent = pct + "%";
+    bootStatus.textContent = message;
+    bootTrack.setAttribute("aria-valuenow", String(pct));
+  }
+
+  await afterPaint();
 
   const canvas = document.getElementById("gl");
   const gl = canvas.getContext("webgl2", { antialias: true });
-  if (!gl) { document.body.innerHTML = "<p style='color:#fff;padding:24px'>WebGL2 unavailable.</p>"; return; }
+  if (!gl) throw new Error("WebGL2 is unavailable. Enable browser graphics acceleration and reload.");
+  setBoot(12, "Building Westhaven…");
+  await afterPaint();
 
   const T = window.LTATextures;
   const W = window.LTAWorld;
@@ -12,12 +29,16 @@
   const navigation = window.LTANavigation;
   const findRoute = navigation.createRouter(worldData);
   const STRIDE = W.FLOATS_PER_VERT * 4;
+  setBoot(32, "Preparing the renderer…");
+  await afterPaint();
 
   // ---- Compile Shader Programs & Procedural PBR Texture Atlases ----
   const worldProg = T.createProgram(gl, T.WORLD_VS, T.WORLD_FS);
   const waterProg = T.createProgram(gl, T.WATER_VS, T.WATER_FS);
   const skyProg = T.createProgram(gl, T.SKY_VS, T.SKY_FS);
 
+  setBoot(48, "Preparing textures…");
+  await afterPaint();
   const texLayers = T.buildTextureLayers();
   const diffArrTex = T.createGLTextureArray(gl, texLayers, false);
   const propArrTex = T.createGLTextureArray(gl, texLayers, true);
@@ -88,6 +109,8 @@
     return { vao, buf, count: vertsFloat32.length / comps };
   }
 
+  setBoot(72, "Loading city models…");
+  await afterPaint();
   const staticMesh = makeVAO(worldData.staticVerts);
   const ferrisMesh = makeVAO(worldData.ferrisVerts);
   const waterMesh = makePosOnlyVAO(worldData.waterVerts, 3);
@@ -253,7 +276,7 @@
 
   // ---- Dynamic Entities & Game State ----
   let gameState = "LOADING"; // LOADING | MENU | PLAYING | PAUSED | WASTED | RESPAWNING
-  let assetsReady = false, loadCompleteTimer = 0.65;
+
   let timePreset = "DUSK", timeCycle = 0.68; // DUSK | DAY | NIGHT | DYNAMIC
   let gpsTarget = null, gpsRoute = null, gpsOrigin = null, nextReplan = 0;
   let fullMapOpen = false, controlMode = "BOTH", padLayout = "ARROW", diagEnabled = false;
@@ -263,6 +286,7 @@
   let hurtTimer = 0, attackCooldown = 0, baseAlertCooldown = 0;
 
   let player = {
+    name: "Mason Reed",
     x: -24, y: 0.06, z: 22, vy: 0, yaw: Math.PI * 0.8, grounded: true, swimming: false, anim: 0,
     hp: 100, maxHp: 100, cash: 1500, hasRifle: false,
     drivingCar: null, flyingJet: null
@@ -326,6 +350,9 @@
     active: false, leaving: false, x: 165, y: 12.5, z: -165, yaw: 0, orbitAngle: 0, rotorYaw: 0
   };
 
+  setBoot(90, "Connecting controls…");
+  await afterPaint();
+
   // ---- Input State ----
   let keys = {};
   const vDirPointers = { up: new Set(), down: new Set(), left: new Set(), right: new Set() };
@@ -335,11 +362,6 @@
   let jumpQueued = false, dragging = false, dragMoved = false, lastMouseX = 0, lastMouseY = 0;
 
   // ---- UI Elements ----
-  const bootOverlay = document.getElementById("boot-overlay");
-  const bootFill = document.getElementById("boot-fill");
-  const bootPct = document.getElementById("boot-pct");
-  const bootStatus = document.getElementById("boot-status");
-  const bootSpinner = document.getElementById("boot-spinner");
   const titleOverlay = document.getElementById("title-overlay");
   const pauseOverlay = document.getElementById("pause-overlay");
   const fullMapOverlay = document.getElementById("fullmap-overlay");
@@ -491,7 +513,7 @@
   function setGameState(next) {
     gameState = next;
     if (next !== "PLAYING") clearInputs();
-    bootOverlay.style.display = next === "LOADING" ? "flex" : "none";
+    bootOverlay.style.display = next === "LOADING" ? "grid" : "none";
     titleOverlay.style.display = next === "MENU" ? "flex" : "none";
     pauseOverlay.style.display = next === "PAUSED" ? "flex" : "none";
     wastedOverlay.style.display = next === "WASTED" ? "flex" : "none";
@@ -966,21 +988,6 @@
     }
   });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
-
-  // ---- Staged Load Completion [M03] ----
-  function setBoot(pct, msg) {
-    bootFill.style.width = pct + "%";
-    bootPct.textContent = pct + "%";
-    bootStatus.textContent = msg;
-  }
-  setBoot(34, "Compiling PBR Metropolis Shaders...");
-  setTimeout(() => setBoot(68, "Building Skyscrapers, Bayfront & Airbase..."), 120);
-  setTimeout(() => {
-    setBoot(100, "Ready!");
-    assetsReady = true;
-    void Object.keys(AUDIO_MANIFEST).length;
-    loadCompleteTimer = 0.65;
-  }, 280);
 
   // ---- Step Simulation ----
   function stepPlayer(dt) {
@@ -1495,10 +1502,7 @@
       }
     }
 
-    if (gameState === "LOADING" && assetsReady) {
-      loadCompleteTimer -= dt;
-      if (loadCompleteTimer <= 0) setGameState("MENU");
-    } else if (gameState === "WASTED") {
+    if (gameState === "WASTED") {
       if (wastedCooldown > 0) wastedCooldown -= dt;
       autoRespawnTimer -= dt;
       document.getElementById("wasted-countdown").textContent = "Press RESPAWN or Space (auto-respawn in " + Math.max(1, Math.ceil(autoRespawnTimer)) + "s)";
@@ -1683,14 +1687,13 @@
       }
     }
 
-    if (gameState === "LOADING") bootSpinner.style.transform = "rotate(" + (45 + now * 0.2) + "deg)";
     requestAnimationFrame(loop);
   }
 
   // Expose Diagnostic Telemetry & Test Hook
   window.__lta1Debug = () => ({
     gameState,
-    assetsReady,
+    assetsReady: true,
     audioUnlocked,
     timePreset,
     wanted,
@@ -1699,6 +1702,7 @@
     inCutscene: Boolean(activeCutscene),
     cutsceneType: activeCutscene ? activeCutscene.type : null,
     player: {
+      name: player.name,
       x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2),
       yaw: +player.yaw.toFixed(2), hp: Math.round(player.hp), cash: player.cash,
       hasRifle: player.hasRifle, swimming: player.swimming,
@@ -1715,7 +1719,19 @@
     bank: { robbed: worldData.BANKS[0].robbed, x: worldData.BANKS[0].x, z: worldData.BANKS[0].z }
   });
 
+  document.getElementById("player-name").textContent = "PLAY AS " + player.name.toUpperCase();
   syncStatsUI();
-  setGameState("LOADING");
+  setBoot(100, "Ready");
+  await afterPaint();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  setGameState("MENU");
+  lastT = performance.now();
   requestAnimationFrame(loop);
-})();
+})().catch((error) => {
+  document.getElementById("boot-overlay").dataset.failed = "";
+  const detail = String(error?.message ?? error);
+  document.getElementById("boot-status").textContent = detail.startsWith("WebGL2 is unavailable")
+    ? detail
+    : "Westhaven couldn’t load. Reload the page to try again.";
+  console.error("LTA startup failed:", error);
+});
