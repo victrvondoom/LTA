@@ -9,6 +9,8 @@
   const T = window.LTATextures;
   const W = window.LTAWorld;
   const worldData = W.buildMetropolisWorld();
+  const navigation = window.LTANavigation;
+  const findRoute = navigation.createRouter(worldData);
   const STRIDE = W.FLOATS_PER_VERT * 4;
 
   // ---- Compile Shader Programs & Procedural PBR Texture Atlases ----
@@ -253,6 +255,7 @@
   let gameState = "LOADING"; // LOADING | MENU | PLAYING | PAUSED | WASTED | RESPAWNING
   let assetsReady = false, loadCompleteTimer = 0.65;
   let timePreset = "DUSK", timeCycle = 0.68; // DUSK | DAY | NIGHT | DYNAMIC
+  let gpsTarget = null, gpsRoute = null, gpsOrigin = null, nextReplan = 0;
   let fullMapOpen = false, controlMode = "BOTH", padLayout = "ARROW", diagEnabled = false;
   let camYaw = -0.35, camPitch = -0.22, manualOrbitTimer = 0, sensitivity = 0.0028;
   let camLookCur = [-24, 1.5, 22], actualCamDist = 5.0, camHeightCur = 1.5;
@@ -372,6 +375,9 @@
   const trafficDiagEl = document.getElementById("traffic-diag");
   const minimapCanvas = document.getElementById("minimap-canvas");
   const fullMapCanvas = document.getElementById("fullmap-canvas");
+  const gpsStatus = document.getElementById("gps-map-status");
+  const gpsHud = document.getElementById("gps-hud");
+  const gpsClear = document.getElementById("gps-clear");
   const signContainer = document.getElementById("signs");
 
   const signDomEls = worldData.signs.map((s) => {
@@ -496,6 +502,7 @@
   }
 
   function resetWorldActors() {
+    clearDestination();
     player.drivingCar = null; player.flyingJet = null;
     player.x = -24; player.y = 0.06; player.z = 22; player.vy = 0; player.yaw = Math.PI * 0.85;
     player.hp = 100; player.maxHp = 100; player.grounded = true; player.swimming = false;
@@ -800,20 +807,72 @@
   document.getElementById("minimap-wrap").onclick = () => { if (gameState === "PLAYING") toggleFullMap(); };
   document.getElementById("btn-map-hud").onclick = () => { if (gameState === "PLAYING") toggleFullMap(); };
   document.getElementById("btn-close-map").onclick = () => toggleFullMap(false);
-  function fastTravel(x, z, yaw = Math.PI) {
-    if (player.drivingCar) { player.drivingCar.occupied = false; player.drivingCar = null; }
-    if (player.flyingJet) { player.flyingJet.occupied = false; player.flyingJet = null; }
-    player.x = x; player.z = z; player.y = W.groundHeight(x, z); player.vy = 0; player.yaw = yaw;
-    camYaw = yaw + Math.PI; camLookCur = [player.x, player.y + 1.5, player.z];
-    toggleFullMap(false);
-    playCue("ui_confirm");
-    syncHudControls();
+  function clearDestination(message = "Click the map or choose a landmark to set a GPS route.") {
+    gpsTarget = null; gpsRoute = null; gpsOrigin = null;
+    gpsStatus.textContent = message;
+    gpsHud.hidden = true;
+    gpsClear.disabled = true;
   }
-  document.getElementById("warp-plaza").onclick = () => fastTravel(-24, 22, Math.PI * 0.85);
-  document.getElementById("warp-bank").onclick = () => fastTravel(-62, 34, 0);
-  document.getElementById("warp-shop").onclick = () => fastTravel(35, 13, 0);
-  document.getElementById("warp-arena").onclick = () => fastTravel(296, -15, -Math.PI * 0.5);
-  document.getElementById("warp-mil").onclick = () => { fastTravel(-256, 333, -Math.PI * 0.5); showToast("Fort Westhaven Gate! Step West inside perimeter -> 5★!", 3.2); };
+
+  function showGpsRoute() {
+    const distance = gpsRoute ? (gpsRoute.meters >= 1000
+      ? (gpsRoute.meters / 1000).toFixed(1) + " km"
+      : Math.round(gpsRoute.meters) + " m") : "No land route from here";
+    const label = gpsTarget.name + " · " + distance;
+    gpsStatus.textContent = label;
+    gpsHud.textContent = "GPS  " + label;
+    gpsHud.hidden = false;
+    gpsClear.disabled = false;
+  }
+
+  function setDestination(x, z, name) {
+    const route = findRoute(player, { x, z });
+    if (!route) {
+      gpsStatus.textContent = "No land route to that point. Choose a reachable spot.";
+      return;
+    }
+    gpsTarget = { x, z, name };
+    gpsRoute = route;
+    gpsOrigin = { x: player.x, z: player.z };
+    nextReplan = performance.now() + 900;
+    showGpsRoute();
+    drawStrategicMap(fullMapCanvas, true);
+    playCue("ui_confirm");
+  }
+
+  function updateGps(now) {
+    if (!gpsTarget || fullMapOpen || gameState !== "PLAYING") return;
+    const dest = gpsRoute?.destination;
+    if (dest && !player.flyingJet && !player.swimming &&
+        Math.hypot(player.x - dest.x, player.z - dest.z) <= 12) {
+      showToast("Arrived: " + gpsTarget.name, 2.4);
+      clearDestination();
+    } else if (now >= nextReplan && Math.hypot(player.x - gpsOrigin.x, player.z - gpsOrigin.z) >= 20) {
+      gpsOrigin = { x: player.x, z: player.z };
+      gpsRoute = findRoute(player, gpsTarget);
+      nextReplan = now + 900;
+      showGpsRoute();
+    }
+  }
+
+  const landmarks = [
+    ["plaza", -24, 22, "Downtown Plaza"],
+    ["bank", worldData.BANKS[0].x, worldData.BANKS[0].z, "National Bank"],
+    ["shop", worldData.SHOPS[0].triggerX, worldData.SHOPS[0].triggerZ, "24/7 Plaza Market"],
+    ["arena", 296, -15, "Bayfront Arena & Pier"],
+    ["mil", -256, 333, "Fort Westhaven Gate"]
+  ];
+  for (const [id, x, z, name] of landmarks) {
+    document.getElementById("gps-" + id).onclick = () => setDestination(x, z, name);
+  }
+  gpsClear.onclick = () => { clearDestination(); drawStrategicMap(fullMapCanvas, true); };
+  fullMapCanvas.onclick = (event) => {
+    const rect = fullMapCanvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left - fullMapCanvas.clientLeft) / fullMapCanvas.clientWidth * fullMapCanvas.width;
+    const y = (event.clientY - rect.top - fullMapCanvas.clientTop) / fullMapCanvas.clientHeight * fullMapCanvas.height;
+    const target = navigation.pixelToWorld(x, y, fullMapCanvas.width, fullMapCanvas.height);
+    setDestination(target.x, target.z, "Custom waypoint");
+  };
   timeBtn.onclick = () => cycleTimePreset();
   ctrlModeBtn.onclick = () => {
     const m = ["BOTH", "TOUCH", "KEYBOARD"];
@@ -1272,7 +1331,7 @@
 
     ctx.save();
     if (fullMode) {
-      const scale = w / 1450;
+      const scale = w / navigation.MAP_SPAN;
       ctx.translate(w * 0.5, h * 0.5);
       ctx.scale(scale, scale);
     } else {
@@ -1306,6 +1365,25 @@
         ctx.strokeRect(b.x - b.w * 0.5, b.z - b.d * 0.5, b.w, b.d);
       }
     });
+
+    if (gpsRoute) {
+      const { points, destination } = gpsRoute;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].z);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].z);
+      ctx.strokeStyle = "#251044";
+      ctx.lineWidth = fullMode ? 15 : 13;
+      ctx.stroke();
+      ctx.strokeStyle = "#c094ff";
+      ctx.lineWidth = fullMode ? 8 : 7;
+      ctx.stroke();
+      ctx.fillStyle = "#ead8ff";
+      ctx.beginPath();
+      ctx.arc(destination.x, destination.z, fullMode ? 11 : 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Stunt Ramps, Shops, Bank, Jets, Police, Player
     worldData.STUNT_RAMPS.forEach((r) => {
@@ -1595,6 +1673,7 @@
     });
 
     if (gameState === "PLAYING") {
+      updateGps(now);
       drawStrategicMap(minimapCanvas, false);
       if (fullMapOpen) drawStrategicMap(fullMapCanvas, true);
       if (diagEnabled) {
@@ -1616,6 +1695,7 @@
     timePreset,
     wanted,
     fullMapOpen,
+    gps: gpsTarget ? { name: gpsTarget.name, meters: gpsRoute?.meters ?? null, destination: gpsRoute?.destination ?? null } : null,
     inCutscene: Boolean(activeCutscene),
     cutsceneType: activeCutscene ? activeCutscene.type : null,
     player: {
