@@ -40,3 +40,11 @@
   - `task-1135` (`qa_features.mjs`, pre-`JET_3`-reposition): `0` errors — verified `[1]`/`[2]` shop buys (`$1500 -> $1000`, `hasRifle: true`), Shop Robbery cutscene (`$5500`, `2★`), Bank Heist cutscene (`$30500`, `3★`, Helicopter active), Bayfront Pier, and Military gate breach (`wanted: 5`, soldier damage `hp: 100 -> 64`).
   - `task-1214` (`qa_jet_flight_only.mjs`, **post-final-edit**): `0` errors — verified `CAR_5` driving & prompt fix (`driving: "CAR_5", promptVis: "none"`), `JET_3` prompt & boarding (`flying: "JET_3"`), `5★` Police Helicopter + `4` cruisers, and airborne takeoff (`100 KT`, `ALT 18m`, `y: 16.9`).
 - **Godot 4.2/4.7.2 Web/Windows Binary Export**: `BLOCKED / NOT TESTED` from terminal (export preset setup deferred by user; open `D:\LTA1` in Godot to export). See [LTA1_VERIFICATION_REPORT.md](file:///d:/LTA1/docs/LTA1_VERIFICATION_REPORT.md).
+
+### Crestmont Heights (browser preview)
+
+Open the map with **M** and choose **Crestmont Heights**. Follow the purple GPS line to North
+Avenue; setting a route never moves Mason. Park by Waverly House or Sterling House, use **F**
+(or **Fight** on touch) near the bodyguard, then walk through the unlocked front door. Use
+**E** (or **Collect Cash**) by the table. Each house has a separate cash reward, collectible
+once per page session. Three distinct luxury cars are parked along the frontage.

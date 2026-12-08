@@ -420,6 +420,82 @@
     }
     signs.push({ x: -24, y: 3.5, z: 12, text: "WESTHAVEN BAYFRONT" });
 
+    // Crestmont Heights fronts North Avenue. Each door leads into the same physical map.
+    const CRESTMONT = {
+      name: "Crestmont Heights", x: 59, z: -120,
+      bounds: { minX: 14, maxX: 105, minZ: -166, maxZ: -114 }
+    };
+    const ESTATES = [
+      { id: "waverly", name: "Waverly House", x: 30, z: -149, w: 16, d: 18, reward: 2800,
+        stone: [0.88, 0.78, 0.65], accent: [0.28, 0.43, 0.42] },
+      { id: "sterling", name: "Sterling House", x: 87, z: -151, w: 20, d: 20, reward: 6200,
+        stone: [0.83, 0.86, 0.86], accent: [0.42, 0.28, 0.32] }
+    ];
+    const doorW = 2.7, height = 3.45, wall = 0.32;
+    for (const house of ESTATES) {
+      const { x, z, w, d, stone, accent } = house;
+      const front = house.front = z + d / 2;
+      house.cashX = x + 2.2; house.cashZ = z - 2.6;
+      house.guard = { hp: 3, x, z: front + 3.25, yaw: 0, cooldown: 0, stagger: 0 };
+      house.looted = false;
+      const wood = [0.42, 0.27, 0.17], trim = [0.20, 0.22, 0.25];
+      const grass = [0.39, 0.56, 0.38], brass = [0.92, 0.72, 0.39];
+      // Landscaping, driveway and entry lights.
+      addBox(arr, x, 0.047, front - 2, w + 10, 0.026, d + 18, 6, grass, { uvScale: 4 });
+      addBox(arr, x, 0.065, (front - 129) / 2, 4.6, 0.075, -129 - front, 15, stone, { uvScale: 2 });
+      const driveX = x + (house.id === "waverly" ? 10 : -13);
+      addBox(arr, driveX, 0.066, front + 6, 5.4, 0.075, 13.8, 5, [0.65, 0.66, 0.67], { uvScale: 3 });
+      for (const side of [-1, 1]) {
+        const px = x + side * (w / 2 - 1.1);
+        addPalmTree(arr, px, front + 5.2, 5.8 + side * 0.65, Math.abs(px));
+        addBoxCol(arr, x + side * 3.8, 0.40, front + 4.6, 1.8, 0.78, 1.1, 15, stone);
+        addBox(arr, x + side * 3.8, 0.93, front + 4.6, 1.6, 0.56, 0.92, 6, grass);
+        addBox(arr, x + side * 2.1, 2.55, front + 0.21, 0.17, 0.53, 0.19, 14, brass, { emit: 1.5 });
+      }
+
+      // Four real walls, with a gap at the front and a separate unlockable gate.
+      const sideW = (w - doorW) / 2;
+      for (const side of [-1, 1]) {
+        addBoxCol(arr, x + side * (doorW + sideW) / 2, height / 2, front, sideW, height, wall, 15, stone);
+        addBoxCol(arr, x + side * (w - wall) / 2, height / 2, z, wall, height, d, 15, stone);
+        addBox(arr, x + side * 4.4, 1.83, front + wall / 2 + 0.015, 3.3, 1.88, 0.045, 12, trim);
+        addBox(arr, x + side * 4.4, 1.83, front + wall / 2 + 0.046, 3.06, 1.66, 0.025, 0, accent, { gloss: 1.5 });
+        addBox(arr, x + side * 4.4, 1.83, front + wall / 2 + 0.065, 0.062, 1.75, 0.027, 12, trim);
+      }
+      addBoxCol(arr, x, height / 2, z - d / 2, w, height, wall, 15, stone);
+      addBox(arr, x, 3.13, front, doorW, 0.64, wall, 15, stone);
+      addBox(arr, x, 3.55, z, w + 0.76, 0.26, d + 0.8, 12, trim);
+      addBox(arr, x, 3.77, z + d / 2 - 0.12, w + 0.78, 0.2, 0.48, 15, stone);
+      addBox(arr, x, 3.28, front + 0.89, doorW + 1.1, 0.12, 1.7, 12, trim);
+      house.gate = { x, z: front, sx: doorW, sz: wall, minY: 0, maxY: height, open: false };
+      colliders.push(house.gate);
+      const gateVerts = [];
+      addBox(gateVerts, x, 1.42, front, doorW, 2.78, 0.18, 11, wood, { uvScale: 2 });
+      addBox(gateVerts, x, 1.45, front + 0.102, 0.065, 2.5, 0.03, 12, brass);
+      addBox(gateVerts, x + 0.26, 1.22, front + 0.14, 0.13, 0.08, 0.1, 12, brass);
+      house.gateVerts = new Float32Array(gateVerts);
+
+      // Open-plan living room. Furniture collision keeps the pickup on the table.
+      addBox(arr, x, 0.047, z, w - 0.45, 0.03, d - 0.45, 11, [0.73, 0.55, 0.41], { uvScale: 2.7, emit: 0.20 });
+      addBox(arr, x, 0.070, z - 1.9, w * 0.72, 0.018, 5.7, 12, accent, { gloss: 0.05, emit: 0.20 });
+      addBoxCol(arr, x - w / 2 + 2.5, 0.28, z - 1, 2.3, 0.44, 4.4, 14, accent);
+      addBox(arr, x - w / 2 + 1.47, 0.65, z - 1, 0.23, 0.8, 4.4, 14, accent);
+      addBoxCol(arr, house.cashX, 0.39, house.cashZ, 2.4, 0.67, 1.5, 11, wood, { emit: 0.24 });
+      addBox(arr, house.cashX, 0.76, house.cashZ, 2.59, 0.12, 1.65, 15, [0.95, 0.91, 0.83], { emit: 0.32 });
+      for (const offset of [-2.8, 2.8]) {
+        addBox(arr, x + offset, 3.29, z - 1.8, 1.9, 0.11, 0.41, 14, [1.0, 0.86, 0.67], { emit: 2.0 });
+      }
+      const cashVerts = [];
+      for (let j = 0; j < (house.id === "sterling" ? 5 : 3); j++) {
+        const cx = house.cashX + (j - 1) * 0.32, cz = house.cashZ + (j % 2) * 0.26 - 0.15;
+        addBox(cashVerts, cx, 0.86, cz, 0.28, 0.08, 0.19, 12, [0.43, 0.85, 0.56], { gloss: 0.06, emit: 0.65 });
+        addBox(cashVerts, cx, 0.859, cz, 0.066, 0.087, 0.196, 12, [0.98, 0.88, 0.61], { gloss: 0.06, emit: 0.6 });
+      }
+      house.cashVerts = new Float32Array(cashVerts);
+      signs.push({ x, y: 4.25, z: front + 1, text: house.name.toUpperCase() });
+      buildings2D.push({ x, z, w, d, col: "#ba9351" });
+    }
+
     // 12. Animated Harbor Bay & Deep Ocean Water Mesh (`y = -1.60`)
     const waterVerts = [];
     const wSize = 2400, wStep = 150;
@@ -572,7 +648,10 @@
       { id: "CAR_9", kind: "coupe", col: [0.92, 0.22, 0.32], parked: true, x: 38, z: -5.0, yaw: -Math.PI * 0.5 },
       { id: "CAR_10", kind: "suv", col: [0.18, 0.22, 0.28], parked: true, x: -78, z: 12, yaw: 0 },
       { id: "CAR_11", kind: "coupe", col: [0.22, 0.78, 0.92], parked: true, x: 325, z: 45, yaw: 0 },
-      { id: "CAR_12", kind: "sedan", col: [0.86, 0.86, 0.88], parked: true, x: -248, z: 215, yaw: -Math.PI * 0.5 }
+      { id: "CAR_12", kind: "sedan", col: [0.86, 0.86, 0.88], parked: true, x: -248, z: 215, yaw: -Math.PI * 0.5 },
+      { id: "CREST_AUREL", name: "Aurel GT", kind: "coupe", col: [0.48, 0.09, 0.19], parked: true, x: 40, z: -134, yaw: 0 },
+      { id: "CREST_REGENT", name: "Regent Touring", kind: "sedan", col: [0.82, 0.85, 0.90], parked: true, x: 74, z: -135, yaw: 0 },
+      { id: "CREST_SUMMIT", name: "Summit LX", kind: "suv", col: [0.14, 0.27, 0.25], parked: true, x: 98, z: -128, yaw: Math.PI * 0.5 }
     ];
 
     const JET_SPAWNS = [
@@ -616,6 +695,8 @@
       buildings2D,
       SHOPS,
       BANKS,
+      CRESTMONT,
+      ESTATES,
       STUNT_RAMPS,
       CAR_SPAWNS,
       JET_SPAWNS,

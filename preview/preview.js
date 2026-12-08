@@ -116,6 +116,10 @@
   const waterMesh = makePosOnlyVAO(worldData.waterVerts, 3);
   const skyMesh = makePosOnlyVAO(new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), 2);
 
+  const estateMeshes = worldData.ESTATES.map((house) => ({
+    house, gate: makeVAO(house.gateVerts), cash: makeVAO(house.cashVerts)
+  }));
+  const bodyguardMesh = makeVAO(worldData.buildHumanoidVerts([0.24, 0.25, 0.29], [0.15, 0.16, 0.20], "civ"));
   const playerMesh = makeVAO(worldData.buildHumanoidVerts([0.16, 0.24, 0.36], [0.16, 0.18, 0.24], "player"));
   const copMesh = makeVAO(worldData.buildHumanoidVerts([0.12, 0.19, 0.38], [0.10, 0.15, 0.30], "police"));
   const milMesh = makeVAO(worldData.buildHumanoidVerts([0.28, 0.36, 0.24], [0.24, 0.29, 0.20], "military"));
@@ -301,7 +305,7 @@
     const mesh = makeVAO(worldData.buildCarVerts(sp.col, sp.kind));
     if (sp.parked) {
       return {
-        id: sp.id, kind: sp.kind, mesh, isParked: true, aiActive: false, occupied: false, owned: false,
+        id: sp.id, name: sp.name, kind: sp.kind, mesh, isParked: true, aiActive: false, occupied: false, owned: false,
         homeX: sp.x, homeZ: sp.z, homeYaw: sp.yaw,
         x: sp.x, y: W.groundHeight(sp.x, sp.z), z: sp.z, vy: 0, yaw: sp.yaw,
         pitchLean: 0, rollLean: 0, speed: 0, cruise: 0, state: "PARKED", grounded: true, vis: false
@@ -555,6 +559,12 @@
     heli.active = false; heli.leaving = false;
     worldData.SHOPS.forEach((s) => { s.robbed = false; });
     worldData.BANKS.forEach((b) => { b.robbed = false; });
+    for (const house of worldData.ESTATES) {
+      if (!house.looted) {
+        Object.assign(house.guard, { hp: 3, x: house.x, z: house.front + 3.25, yaw: 0, cooldown: 0, stagger: 0 });
+        house.gate.open = false;
+      }
+    }
   }
 
   function spawnParticles(x, y, z, mesh, count, speedMul = 4.5, life = 0.85) {
@@ -639,6 +649,64 @@
     }
   }
 
+  // ---- Crestmont Heights: room-scale encounters on the continuous city map ----
+  function estateInterior() {
+    if (player.drivingCar || player.flyingJet) return null;
+    return worldData.ESTATES.find((h) =>
+      Math.abs(player.x - h.x) < h.w / 2 && player.z < h.front && player.z > h.z - h.d / 2
+    ) || null;
+  }
+
+  function estatePorch() {
+    return worldData.ESTATES.find((h) =>
+      Math.abs(player.x - h.x) < 5.2 && player.z >= h.front && player.z < h.front + 7
+    ) || null;
+  }
+
+  function canCollectEstateCash(house) {
+    return house.gate.open && !house.looted && player.grounded
+      && Math.hypot(player.x - house.cashX, player.z - house.cashZ) <= 1.95;
+  }
+
+  function stepEstateGuards(dt) {
+    const porch = player.drivingCar || player.flyingJet ? null : estatePorch();
+    for (const house of worldData.ESTATES) {
+      const g = house.guard;
+      g.cooldown = Math.max(0, g.cooldown - dt);
+      g.stagger = Math.max(0, g.stagger - dt);
+      if (house !== porch || !g.hp || g.stagger > 0 || !player.grounded) continue;
+      const dx = player.x - g.x, dz = player.z - g.z, range = Math.hypot(dx, dz);
+      g.yaw = Math.atan2(dx, dz);
+      if (range > 1.65) {
+        const speed = 2.7 * dt / range;
+        g.x = Math.max(house.x - 2.5, Math.min(house.x + 2.5, g.x + dx * speed));
+        g.z = Math.max(house.front + 1.1, Math.min(house.front + 4.3, g.z + dz * speed));
+      } else if (g.cooldown === 0 && respawnGraceTimer <= 0) {
+        g.cooldown = 1.2;
+        player.hp = Math.max(0, player.hp - 10);
+        hurtTimer = 0.34;
+        syncStatsUI();
+        if (player.hp === 0) triggerWasted("The Crestmont bodyguard stopped you.");
+      }
+    }
+  }
+
+  function sparWithEstateGuard() {
+    const house = estatePorch(), g = house?.guard;
+    if (!g?.hp) return false;
+    attackCooldown = 0.42;
+    playCue("punch");
+    if (!player.grounded || Math.hypot(player.x - g.x, player.z - g.z) > 2.45) return true;
+    g.hp--;
+    g.stagger = 0.62;
+    g.cooldown = Math.max(g.cooldown, 0.8);
+    if (g.hp === 0) {
+      house.gate.open = true;
+      showToast("Bodyguard down. Walk through the open door at " + house.name + ".", 3.5);
+    }
+    return true;
+  }
+
   // ---- Vehicle / Jet Entry, Theft (Glass Shatter!) & Combat ----
   function findNearestCarOrJet() {
     let bestJet = null, bdJ = 7.0;
@@ -658,7 +726,7 @@
   }
 
   function handleInteract() {
-    if (gameState !== "PLAYING" || activeCutscene) return;
+    if (gameState !== "PLAYING" || activeCutscene || fullMapOpen) return;
     if (player.drivingCar) {
       const c = player.drivingCar;
       const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw);
@@ -677,6 +745,18 @@
       player.vy = alt > 6 ? -2.0 : 0; // Safe low parachute descent if airborne!
       if (j.airborne && j.y > 4) showToast("Ejected! Parachute deployed safely.", 2.8);
       playCue("vehicle_exit"); syncHudControls();
+      return;
+    }
+
+    const house = estateInterior();
+    if (house) {
+      if (canCollectEstateCash(house)) {
+        house.looted = true;
+        player.cash += house.reward;
+        syncStatsUI();
+        playCue("ui_confirm");
+        showToast(house.name + " • +$" + house.reward.toLocaleString("en-US"), 3.4);
+      }
       return;
     }
 
@@ -699,7 +779,7 @@
         playCue("glass_break");
         spawnParticles(c.x, c.y + 1.1, c.z, fxGlassMesh, 16, 4.8, 0.9);
         if (wanted < 2) setWanted(wanted + 1);
-        showToast("Window shattered! Stole " + c.id + " (" + wanted + "★)", 3.0);
+        showToast("Window shattered! Stole " + (c.name || c.id) + " (" + wanted + "★)", 3.0);
       } else {
         playCue("vehicle_entry");
       }
@@ -735,8 +815,8 @@
   }
 
   function handleFight() {
-    if (gameState !== "PLAYING" || activeCutscene || player.drivingCar || player.flyingJet) return;
-    if (attackCooldown > 0) return;
+    if (gameState !== "PLAYING" || activeCutscene || fullMapOpen || player.drivingCar || player.flyingJet) return;
+    if (attackCooldown > 0 || estateInterior() || sparWithEstateGuard()) return;
     attackCooldown = player.hasRifle ? 0.22 : 0.36;
     const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
     if (player.hasRifle) {
@@ -782,7 +862,7 @@
   function resolveCircleCollisions(obj, rad) {
     let hit = false;
     for (const c of worldData.colliders) {
-      if ((obj.y || 0) > c.maxY + 0.5) continue;
+      if (c.open || (obj.y || 0) > c.maxY + 0.5) continue;
       const dx = obj.x - c.x, dz = obj.z - c.z;
       const hx = c.sx * 0.5 + rad, hz = c.sz * 0.5 + rad;
       if (Math.abs(dx) < hx && Math.abs(dz) < hz) {
@@ -882,6 +962,7 @@
     ["bank", worldData.BANKS[0].x, worldData.BANKS[0].z, "National Bank"],
     ["shop", worldData.SHOPS[0].triggerX, worldData.SHOPS[0].triggerZ, "24/7 Plaza Market"],
     ["arena", 296, -15, "Bayfront Arena & Pier"],
+    ["crestmont", worldData.CRESTMONT.x, worldData.CRESTMONT.z, worldData.CRESTMONT.name],
     ["mil", -256, 333, "Fort Westhaven Gate"]
   ];
   for (const [id, x, z, name] of landmarks) {
@@ -1038,10 +1119,24 @@
     }
 
     // Prompt Update
+    const house = estateInterior(), porch = estatePorch();
+    if (house || porch) {
+      const pickup = Boolean(house && canCollectEstateCash(house));
+      promptEl.textContent = house
+        ? (house.looted ? house.name + " • CASH COLLECTED" : pickup
+          ? house.name + " • [E] COLLECT $" + house.reward.toLocaleString("en-US")
+          : house.name + " • WALK TO THE TABLE")
+        : porch.name + (porch.gate.open ? " • WALK THROUGH THE DOOR" : " • [F] FIGHT BODYGUARD");
+      promptEl.style.display = "inline-block";
+      interactBtn.textContent = "COLLECT CASH [E]";
+      interactBtn.style.display = pickup ? "inline-flex" : "none";
+      buy1Btn.style.display = "none"; buy2Btn.style.display = "none";
+      return;
+    }
     const nearV = findNearestCarOrJet();
     const nearSB = nearestShopOrBank();
     if (nearV) {
-      promptEl.textContent = nearV.type === "jet" ? "PRESS [E] TO STEAL " + nearV.obj.name.toUpperCase() : "PRESS E TO ENTER VEHICLE";
+      promptEl.textContent = nearV.type === "jet" ? "PRESS [E] TO STEAL " + nearV.obj.name.toUpperCase() : "PRESS [E] TO ENTER " + (nearV.obj.name || "VEHICLE").toUpperCase();
       promptEl.style.display = "inline-block";
       interactBtn.textContent = nearV.type === "jet" ? "STEAL JET [E]" : "ENTER CAR [E]";
       interactBtn.style.display = "inline-flex";
@@ -1363,6 +1458,17 @@
     [310, 460].forEach((rx) => ctx.fillRect(rx - 9, -380, 18, 760));
     [-120, 120, 240, -240].forEach((rz) => ctx.fillRect(285, rz - 9, 330, 18));
 
+    // Crestmont district outline and its two homes.
+    const bounds = worldData.CRESTMONT.bounds;
+    ctx.fillStyle = "rgba(193,151,75,.19)";
+    ctx.fillRect(bounds.minX, bounds.minZ, bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
+    ctx.strokeStyle = "#b18e52"; ctx.lineWidth = 2.5;
+    ctx.strokeRect(bounds.minX, bounds.minZ, bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
+    if (fullMode) {
+      ctx.font = "bold 23px sans-serif";
+      ctx.fillStyle = "#f4d899";
+      ctx.fillText("CRESTMONT", bounds.minX, bounds.minZ - 7);
+    }
     // Buildings & Restricted Military Zone
     worldData.buildings2D.forEach((b) => {
       ctx.fillStyle = b.col || "#4e5968";
@@ -1448,7 +1554,12 @@
     else if (W.groundHeight(player.x, player.z) < -1.0) zt = "Westhaven Harbor Bay (Water)";
     else if (player.x > 152 && player.x < 288) zt = "Westhaven Suspension Bridge";
     else if (player.x >= 280) zt = "Bayfront Arena & Harbor Pier";
-    else if (player.z > 130) zt = "South Commercial Strip";
+    else {
+      const { minX, maxX, minZ, maxZ } = worldData.CRESTMONT.bounds;
+      if (player.x >= minX && player.x <= maxX && player.z >= minZ && player.z <= maxZ) {
+        zt = estateInterior()?.name || worldData.CRESTMONT.name;
+      } else if (player.z > 130) zt = "South Commercial Strip";
+    }
     zoneBadge.textContent = zt;
   }
 
@@ -1517,6 +1628,7 @@
         if (activeCutscene && activeCutscene.timer >= activeCutscene.dur) endCutscene();
       } else {
         stepPlayer(dt);
+        stepEstateGuards(dt);
       }
       stepTraffic(dt);
       stepPoliceAndMilitary(dt);
@@ -1552,7 +1664,8 @@
       }
     } else {
       const inJet = Boolean(player.flyingJet), inCar = Boolean(player.drivingCar);
-      const tDist = inJet ? 15.5 : (inCar ? 7.2 : 4.8);
+      const insideHouse = estateInterior();
+      const tDist = insideHouse ? 2.6 : (inJet ? 15.5 : (inCar ? 7.2 : 4.8));
       const tH = inJet ? 3.2 : (inCar ? 2.1 : 1.55);
       camHeightCur += (tH - camHeightCur) * Math.min(1, dt * 8);
       actualCamDist += (tDist - actualCamDist) * Math.min(1, dt * 8);
@@ -1566,6 +1679,20 @@
         Math.max(W.groundHeight(look[0] + dx * actualCamDist, look[2] + dz * actualCamDist) + 0.8, look[1] + dy * actualCamDist),
         look[2] + dz * actualCamDist
       ];
+      if (insideHouse) {
+        const { x, z, w, d } = insideHouse, edge = 0.58;
+        const inside = (v, center, half) => Math.max(center - half + edge, Math.min(center + half - edge, v));
+        look = [
+          inside(look[0], x, w / 2), Math.min(look[1], 2.45), inside(look[2], z, d / 2)
+        ];
+        eye = [
+          inside(eye[0], x, w / 2), Math.max(2.35, Math.min(2.97, eye[1])), inside(eye[2], z, d / 2)
+        ];
+        // Keep a valid downward view even if the camera and player reach the same corner.
+        if (Math.hypot(eye[0] - look[0], eye[2] - look[2]) < 0.1) {
+          eye[2] = inside(eye[2] + (eye[2] > z ? -0.65 : 0.65), z, d / 2);
+        }
+      }
     }
 
     const atmo = computeAtmosphere(now);
@@ -1618,6 +1745,14 @@
 
     drawVAO(staticMesh, mvp, 0, 0, 0);
     drawVAO(ferrisMesh, mvp, 468, 22, -185, [0, 0, now * 0.0004]);
+    for (const { house, gate, cash } of estateMeshes) {
+      if (Math.hypot(eye[0] - house.x, eye[2] - house.z) > 250) continue;
+      if (!house.gate.open) drawVAO(gate, mvp, 0, 0, 0);
+      if (!house.looted) drawVAO(cash, mvp, 0, 0, 0);
+      const g = house.guard;
+      if (g.hp > 0) drawVAO(bodyguardMesh, mvp, g.x, W.groundHeight(g.x, g.z), g.z, [0, g.yaw, g.stagger * 0.16]);
+      else drawVAO(bodyguardMesh, mvp, g.x, 0.23, g.z, [Math.PI / 2, g.yaw, 0]);
+    }
 
     if (!player.drivingCar && !player.flyingJet) {
       const bob = (player.grounded && gameState === "PLAYING") ? Math.abs(Math.sin(player.anim)) * 0.04 : 0;
@@ -1710,6 +1845,10 @@
       flying: player.flyingJet ? player.flyingJet.id : null
     },
     inMilitaryBase: W.inMilitaryBase(player.x, player.z),
+    estate: estateInterior()?.id || null,
+    estates: worldData.ESTATES.map((h) => ({
+      id: h.id, guardHP: h.guard.hp, guardX: h.guard.x, guardZ: h.guard.z, doorOpen: h.gate.open, looted: h.looted
+    })),
     camYaw: +camYaw.toFixed(2),
     helicopter: { active: heli.active, leaving: heli.leaving, x: +heli.x.toFixed(1), y: +heli.y.toFixed(1), z: +heli.z.toFixed(1) },
     policeCruisers: policeCars.filter((c) => c.active).length,
