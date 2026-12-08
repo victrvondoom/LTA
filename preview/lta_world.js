@@ -513,43 +513,6 @@
     }
 
     // 13. Build Vehicle, Jet & Humanoid Geometry Factories
-    function buildCarVerts(paint, kind = "sedan") {
-      const a = [];
-      const trim = [0.16, 0.18, 0.22], glass = [0.20, 0.30, 0.42], tire = [0.22, 0.23, 0.26], rim = [0.82, 0.85, 0.90];
-      const len = kind === "suv" ? 4.35 : (kind === "coupe" ? 4.45 : 4.25);
-      const bodyH = kind === "suv" ? 0.82 : 0.62;
-      const cabH = kind === "suv" ? 0.72 : (kind === "coupe" ? 0.52 : 0.60);
-      // Lower Chassis + Bumpers
-      addBox(a, 0, 0.42, 0, 1.90, 0.24, len + 0.16, 13, trim, { uvScale: 2 });
-      addBox(a, 0, 0.46 + bodyH * 0.5, 0, 1.88, bodyH, len, 12, paint, { uvScale: 3 });
-      // Hood bevel & Windshield slope (glossy tinted auto glass tile 12, not building windows!)
-      addBox(a, 0, 0.50 + bodyH + cabH * 0.45, -0.22, 1.66, cabH, len * 0.46, 12, glass, { uvScale: 3 });
-      addBox(a, 0, 0.52 + bodyH + cabH * 0.85, -0.24, 1.62, 0.12, len * 0.42, 12, paint, { uvScale: 3 });
-      // Roof Police Lightbar!
-      if (kind === "police") {
-        addBox(a, 0, 0.60 + bodyH + cabH, -0.20, 1.38, 0.12, 0.36, 12, [0.95, 0.95, 0.98]);
-        addBox(a, -0.45, 0.66 + bodyH + cabH, -0.20, 0.46, 0.16, 0.32, 14, [1.0, 0.18, 0.18], { emit: 1.5 });
-        addBox(a, 0.45, 0.66 + bodyH + cabH, -0.20, 0.46, 0.16, 0.32, 14, [0.18, 0.48, 1.0], { emit: 1.5 });
-        addBox(a, 0, 0.46 + bodyH * 0.5, 0, 1.90, 0.34, 1.8, 12, [0.95, 0.95, 0.95]);
-      }
-      // Headlights (+Z front) & Brake Lights (-Z rear)
-      const hlZ = len * 0.5 + 0.03, tlZ = -len * 0.5 - 0.03;
-      addBox(a, -0.62, 0.62, hlZ, 0.38, 0.18, 0.08, 14, [1.0, 0.95, 0.82], { emit: 1.3 });
-      addBox(a, 0.62, 0.62, hlZ, 0.38, 0.18, 0.08, 14, [1.0, 0.95, 0.82], { emit: 1.3 });
-      addBox(a, -0.62, 0.64, tlZ, 0.42, 0.18, 0.08, 14, [1.0, 0.14, 0.14], { emit: 1.1 });
-      addBox(a, 0.62, 0.64, tlZ, 0.42, 0.18, 0.08, 14, [1.0, 0.14, 0.14], { emit: 1.1 });
-      // Spoiler for Sports Coupe
-      if (kind === "coupe") {
-        addBox(a, 0, 0.52 + bodyH + 0.24, -len * 0.44, 1.72, 0.08, 0.34, 13, trim);
-      }
-      // 4 Deep Wheel Wells + Tires + Alloy Rims
-      [[-0.86, 1.34], [0.86, 1.34], [-0.86, -1.34], [0.86, -1.34]].forEach(([wx, wz]) => {
-        addCyl(a, wx, 0.34, wz, 0.35, 0.35, 0.28, 10, 13, tire);
-        addBox(a, wx + (wx > 0 ? 0.14 : -0.14), 0.34, wz, 0.05, 0.38, 0.38, 12, rim);
-      });
-      return new Float32Array(a);
-    }
-
     function buildJetVerts(kind = "fighter") {
       const a = [];
       const bodyCol = kind === "cargo" ? [0.46, 0.50, 0.44] : [0.36, 0.40, 0.46];
@@ -573,29 +536,6 @@
         addBox(a, gx * scale, 0.58 * scale, gz * scale, 0.14 * scale, 0.92 * scale, 0.14 * scale, 13, dark);
         addBox(a, gx * scale, 0.22 * scale, gz * scale, 0.26 * scale, 0.44 * scale, 0.44 * scale, 13, [0.18, 0.18, 0.2]);
       });
-      return new Float32Array(a);
-    }
-
-    function buildHumanoidVerts(jacketCol, pantsCol, role = "civ") {
-      const a = [];
-      const skin = [0.80, 0.62, 0.49], hair = [0.16, 0.13, 0.11];
-      addBox(a, -0.14, 0.42, 0, 0.20, 0.84, 0.22, 12, pantsCol, { uvScale: 2 });
-      addBox(a, 0.14, 0.42, 0, 0.20, 0.84, 0.22, 12, pantsCol, { uvScale: 2 });
-      addBox(a, 0, 1.14, 0, 0.52, 0.62, 0.28, 12, jacketCol, { uvScale: 2 });
-      addBox(a, -0.35, 1.12, 0, 0.16, 0.56, 0.18, 12, jacketCol, { uvScale: 2 });
-      addBox(a, 0.35, 1.12, 0, 0.16, 0.56, 0.18, 12, jacketCol, { uvScale: 2 });
-      addBox(a, -0.35, 0.80, 0, 0.14, 0.14, 0.14, 15, skin);
-      addBox(a, 0.35, 0.80, 0, 0.14, 0.14, 0.14, 15, skin);
-      addBox(a, 0, 1.62, 0, 0.32, 0.34, 0.32, 15, skin);
-      addBox(a, 0, 1.80, 0, 0.34, 0.10, 0.34, 13, hair);
-      if (role === "police") {
-        addBox(a, 0, 1.86, 0, 0.38, 0.14, 0.40, 12, [0.12, 0.19, 0.38]);
-        addBox(a, 0.14, 1.24, 0.15, 0.10, 0.10, 0.04, 14, [0.95, 0.82, 0.24], { emit: 0.4 });
-      } else if (role === "military") {
-        addBox(a, 0, 1.86, 0, 0.40, 0.18, 0.40, 8, [0.28, 0.36, 0.24]); // Combat helmet
-        addBox(a, 0, 1.15, 0, 0.55, 0.42, 0.34, 8, [0.26, 0.34, 0.22]); // Tactical vest
-        addBox(a, 0.42, 1.05, 0.35, 0.10, 0.14, 0.92, 13, [0.18, 0.20, 0.22]); // Rifle
-      }
       return new Float32Array(a);
     }
 
@@ -707,9 +647,7 @@
       inMilitaryBase,
       isLandSurface,
       rampInfoAt,
-      buildCarVerts,
       buildJetVerts,
-      buildHumanoidVerts,
       buildHeliParts
     };
   }

@@ -119,11 +119,13 @@
   const estateMeshes = worldData.ESTATES.map((house) => ({
     house, gate: makeVAO(house.gateVerts), cash: makeVAO(house.cashVerts)
   }));
-  const bodyguardMesh = makeVAO(worldData.buildHumanoidVerts([0.24, 0.25, 0.29], [0.15, 0.16, 0.20], "civ"));
-  const playerMesh = makeVAO(worldData.buildHumanoidVerts([0.16, 0.24, 0.36], [0.16, 0.18, 0.24], "player"));
-  const copMesh = makeVAO(worldData.buildHumanoidVerts([0.12, 0.19, 0.38], [0.10, 0.15, 0.30], "police"));
-  const milMesh = makeVAO(worldData.buildHumanoidVerts([0.28, 0.36, 0.24], [0.24, 0.29, 0.20], "military"));
-  const policeCarMesh = makeVAO(worldData.buildCarVerts([0.14, 0.16, 0.22], "police"));
+  const buildPerson = window.LTACharacter.buildHumanoidVerts;
+  const buildCar = window.LTACars.buildCarVerts;
+  const bodyguardMesh = makeVAO(buildPerson([0.24, 0.25, 0.29], [0.15, 0.16, 0.20], "guard"));
+  const playerMesh = makeVAO(buildPerson([0.16, 0.24, 0.36], [0.16, 0.18, 0.24], "player"));
+  const copMesh = makeVAO(buildPerson([0.12, 0.19, 0.38], [0.10, 0.15, 0.30], "police"));
+  const milMesh = makeVAO(buildPerson([0.28, 0.36, 0.24], [0.24, 0.29, 0.20], "military"));
+  const policeCarMesh = makeVAO(buildCar([0.14, 0.16, 0.22], "police"));
   const fighterJetMesh = makeVAO(worldData.buildJetVerts("fighter"));
   const cargoJetMesh = makeVAO(worldData.buildJetVerts("cargo"));
   const heliPartsRaw = worldData.buildHeliParts();
@@ -133,7 +135,7 @@
     tailRotor: makeVAO(heliPartsRaw.tailRotor),
     beam: makeVAO(heliPartsRaw.beam)
   };
-  const civMeshes = worldData.CIV_SPAWNS.map((c) => makeVAO(worldData.buildHumanoidVerts(c.col, [0.18, 0.22, 0.30], "civ")));
+  const civMeshes = worldData.CIV_SPAWNS.map((c) => makeVAO(buildPerson(c.col, [0.18, 0.22, 0.30], "civ")));
 
   // Particle unit cube mesh (scaled cleanly or tiny shards!)
   function makeParticleMesh(size, col, emit = 0.8, tile = 14) {
@@ -290,7 +292,7 @@
   let hurtTimer = 0, attackCooldown = 0, baseAlertCooldown = 0;
 
   let player = {
-    name: "Mason Reed",
+    name: "Nolan Hayes",
     x: -24, y: 0.06, z: 22, vy: 0, yaw: Math.PI * 0.8, grounded: true, swimming: false, anim: 0,
     hp: 100, maxHp: 100, cash: 1500, hasRifle: false,
     drivingCar: null, flyingJet: null
@@ -302,7 +304,7 @@
 
   // Build dynamic actor arrays from worldData
   const trafficCars = worldData.CAR_SPAWNS.map((sp) => {
-    const mesh = makeVAO(worldData.buildCarVerts(sp.col, sp.kind));
+    const mesh = makeVAO(buildCar(sp.col, sp.kind));
     if (sp.parked) {
       return {
         id: sp.id, name: sp.name, kind: sp.kind, mesh, isParked: true, aiActive: false, occupied: false, owned: false,
@@ -369,6 +371,10 @@
   const titleOverlay = document.getElementById("title-overlay");
   const pauseOverlay = document.getElementById("pause-overlay");
   const fullMapOverlay = document.getElementById("fullmap-overlay");
+  const mapButton = document.getElementById("btn-map-hud");
+  const crestmontPin = document.getElementById("gps-crestmont-pin");
+  const crestmontButton = document.getElementById("gps-crestmont");
+  const controlsHint = document.getElementById("controls-hint");
   const wastedOverlay = document.getElementById("wasted-overlay");
   const respawnFade = document.getElementById("respawn-fade");
   const hud = document.getElementById("hud");
@@ -423,6 +429,8 @@
 
   function clearInputs() {
     keys = {};
+    jumpQueued = false;
+    dragging = false;
     Object.values(vDirPointers).forEach((s) => s.clear());
     vRunPointers.clear();
     vDriveLeft.clear(); vDriveRight.clear(); vDriveAccel.clear(); vDriveBrake.clear();
@@ -443,7 +451,9 @@
     driveActionsEl.style.display = inVeh ? "flex" : "none";
     pitchUpBtn.style.display = inJet ? "inline-flex" : "none";
     pitchDownBtn.style.display = inJet ? "inline-flex" : "none";
-    document.getElementById("btn-exit-car").textContent = inJet ? "EJECT JET [E]" : "EXIT VEHICLE [E]";
+    document.getElementById("btn-exit-car").textContent = inJet ? "EJECT JET [E]" : "EXIT CAR [E]";
+    const hint = inVeh ? "↑ Accelerate · ↓ Brake · ← → Steer · E Exit" : "↑ ↓ ← → Move · E Interact · Tap Map for GPS";
+    if (controlsHint.textContent !== hint) controlsHint.textContent = hint;
     speedBadge.style.display = (gameState === "PLAYING" && inVeh && !activeCutscene) ? "block" : "none";
     ctrlModeBtn.textContent = "Controls: " + controlMode;
   }
@@ -760,6 +770,12 @@
       return;
     }
 
+    const porch = estatePorch();
+    if (porch && !porch.gate.open) {
+      handleFight();
+      return;
+    }
+
     // 1. Check Nearby Car or Military Jet
     const nearV = findNearestCarOrJet();
     if (nearV) {
@@ -887,13 +903,28 @@
   }
 
   function toggleFullMap(force) {
-    fullMapOpen = force !== undefined ? force : !fullMapOpen;
-    fullMapOverlay.style.display = fullMapOpen ? "flex" : "none";
+    const show = force ?? !fullMapOpen;
+    if (show === fullMapOpen) return;
+    clearInputs();
+    fullMapOpen = show;
+    if (show) {
+      fullMapOverlay.showModal();
+      drawStrategicMap(fullMapCanvas, true);
+    } else {
+      fullMapOverlay.close();
+      // The dialog normally restores the opener; use the HUD button if the opener was
+      // a pause-menu control that became hidden before the dialog opened.
+      if (document.activeElement === document.body) mapButton.focus({ preventScroll: true });
+    }
     syncHudControls();
-    if (fullMapOpen) drawStrategicMap(fullMapCanvas, true);
   }
 
-  document.getElementById("btn-start").onclick = () => { unlockAudio(); playCue("ui_confirm"); setGameState("PLAYING"); showToast("Explore Westhaven! Steal a car [E], visit Bank/Shops, or breach Fort Westhaven (SW)!", 4.5); };
+  document.getElementById("btn-start").onclick = () => {
+    unlockAudio();
+    playCue("ui_confirm");
+    setGameState("PLAYING");
+    showToast("Use the arrows to move. Tap Map and choose Crestmont Heights to set a route.", 5);
+  };
   document.getElementById("btn-cycle-time-menu").onclick = () => { unlockAudio(); cycleTimePreset(); };
   document.getElementById("btn-settings").onclick = () => { unlockAudio(); playCue("ui_select"); document.getElementById("title-card").style.display = "none"; document.getElementById("settings-card").style.display = "block"; };
   document.getElementById("btn-settings-back").onclick = () => { playCue("ui_select"); document.getElementById("settings-card").style.display = "none"; document.getElementById("title-card").style.display = "block"; };
@@ -907,13 +938,21 @@
   document.getElementById("btn-title").onclick = () => { playCue("ui_select"); resetWorldActors(); setGameState("MENU"); };
   document.getElementById("btn-respawn").onclick = () => respawnPlayer();
   document.getElementById("minimap-wrap").onclick = () => { if (gameState === "PLAYING") toggleFullMap(); };
-  document.getElementById("btn-map-hud").onclick = () => { if (gameState === "PLAYING") toggleFullMap(); };
+  mapButton.onclick = () => { if (gameState === "PLAYING") toggleFullMap(); };
   document.getElementById("btn-close-map").onclick = () => toggleFullMap(false);
-  function clearDestination(message = "Click the map or choose a landmark to set a GPS route.") {
+  fullMapOverlay.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    toggleFullMap(false);
+  });
+  function markCrestmontRoute(active) {
+    for (const btn of [crestmontPin, crestmontButton]) btn.setAttribute("aria-pressed", String(active));
+  }
+  function clearDestination(message = "Choose Crestmont Heights or tap the map to set a route. GPS does not teleport you.") {
     gpsTarget = null; gpsRoute = null; gpsOrigin = null;
     gpsStatus.textContent = message;
     gpsHud.hidden = true;
     gpsClear.disabled = true;
+    markCrestmontRoute(false);
   }
 
   function showGpsRoute() {
@@ -921,7 +960,7 @@
       ? (gpsRoute.meters / 1000).toFixed(1) + " km"
       : Math.round(gpsRoute.meters) + " m") : "No land route from here";
     const label = gpsTarget.name + " · " + distance;
-    gpsStatus.textContent = label;
+    gpsStatus.textContent = gpsRoute ? "Route set: " + label + ". Go back to follow the purple line." : label;
     gpsHud.textContent = "GPS  " + label;
     gpsHud.hidden = false;
     gpsClear.disabled = false;
@@ -935,6 +974,7 @@
     }
     gpsTarget = { x, z, name };
     gpsRoute = route;
+    markCrestmontRoute(name === worldData.CRESTMONT.name);
     gpsOrigin = { x: player.x, z: player.z };
     nextReplan = performance.now() + 900;
     showGpsRoute();
@@ -968,7 +1008,15 @@
   for (const [id, x, z, name] of landmarks) {
     document.getElementById("gps-" + id).onclick = () => setDestination(x, z, name);
   }
-  gpsClear.onclick = () => { clearDestination(); drawStrategicMap(fullMapCanvas, true); };
+  const crestmont = worldData.CRESTMONT;
+  crestmontPin.style.left = (50 + crestmont.x / navigation.MAP_SPAN * 100) + "%";
+  crestmontPin.style.top = (50 + crestmont.z / navigation.MAP_SPAN * 100) + "%";
+  crestmontPin.onclick = () => setDestination(crestmont.x, crestmont.z, crestmont.name);
+  gpsClear.onclick = () => {
+    clearDestination();
+    drawStrategicMap(fullMapCanvas, true);
+    crestmontButton.focus();
+  };
   fullMapCanvas.onclick = (event) => {
     const rect = fullMapCanvas.getBoundingClientRect();
     const x = (event.clientX - rect.left - fullMapCanvas.clientLeft) / fullMapCanvas.clientWidth * fullMapCanvas.width;
@@ -1034,21 +1082,21 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (fullMapOpen) return; // Leave Space, Enter, Tab, and Escape to the native map dialog.
+    const nativeControl = e.target instanceof HTMLElement && e.target.matches("button, input, select, textarea");
+    if (nativeControl && (e.code === "Space" || e.code === "Enter")) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     unlockAudio();
-    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    if (gameState === "PLAYING" && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    if (e.repeat && ["Escape","KeyT","KeyE","Digit1","Digit2"].includes(e.code)) return;
     keys[e.code] = true;
     if (e.code === "Escape") {
-      if (fullMapOpen) { toggleFullMap(false); return; }
       if (gameState === "PLAYING") setGameState("PAUSED");
       else if (gameState === "PAUSED") setGameState("PLAYING");
-    } else if (e.code === "KeyM" && gameState === "PLAYING") {
-      toggleFullMap();
     } else if (e.code === "KeyT" && gameState === "PLAYING") {
       cycleTimePreset();
     } else if (e.code === "KeyE" && gameState === "PLAYING") {
       handleInteract();
-    } else if (e.code === "KeyF" && gameState === "PLAYING") {
-      handleFight();
     } else if (e.code === "Digit1" && gameState === "PLAYING") {
       handleShopBuy(1);
     } else if (e.code === "Digit2" && gameState === "PLAYING") {
@@ -1069,6 +1117,7 @@
     }
   });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+  window.addEventListener("blur", clearInputs);
 
   // ---- Step Simulation ----
   function stepPlayer(dt) {
@@ -1122,14 +1171,15 @@
     const house = estateInterior(), porch = estatePorch();
     if (house || porch) {
       const pickup = Boolean(house && canCollectEstateCash(house));
+      const guard = Boolean(porch && !porch.gate.open);
       promptEl.textContent = house
         ? (house.looted ? house.name + " • CASH COLLECTED" : pickup
           ? house.name + " • [E] COLLECT $" + house.reward.toLocaleString("en-US")
           : house.name + " • WALK TO THE TABLE")
-        : porch.name + (porch.gate.open ? " • WALK THROUGH THE DOOR" : " • [F] FIGHT BODYGUARD");
+        : porch.name + (porch.gate.open ? " • WALK THROUGH THE DOOR" : " • [E] FIGHT BODYGUARD");
       promptEl.style.display = "inline-block";
-      interactBtn.textContent = "COLLECT CASH [E]";
-      interactBtn.style.display = pickup ? "inline-flex" : "none";
+      interactBtn.textContent = guard ? "FIGHT GUARD [E]" : "COLLECT CASH [E]";
+      interactBtn.style.display = pickup || guard ? "inline-flex" : "none";
       buy1Btn.style.display = "none"; buy2Btn.style.display = "none";
       return;
     }
@@ -1143,7 +1193,7 @@
       buy1Btn.style.display = "none"; buy2Btn.style.display = "none";
     } else if (nearSB) {
       if (nearSB.kind === "bank") {
-        promptEl.textContent = "WESHTAVEN BANK — PRESS [E] TO START HEIST ($25,000)";
+        promptEl.textContent = "WESTHAVEN BANK — PRESS [E] TO START HEIST ($25,000)";
         interactBtn.textContent = "ROB BANK [E]";
         buy1Btn.style.display = "none"; buy2Btn.style.display = "none";
       } else {
@@ -1464,11 +1514,6 @@
     ctx.fillRect(bounds.minX, bounds.minZ, bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
     ctx.strokeStyle = "#b18e52"; ctx.lineWidth = 2.5;
     ctx.strokeRect(bounds.minX, bounds.minZ, bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
-    if (fullMode) {
-      ctx.font = "bold 23px sans-serif";
-      ctx.fillStyle = "#f4d899";
-      ctx.fillText("CRESTMONT", bounds.minX, bounds.minZ - 7);
-    }
     // Buildings & Restricted Military Zone
     worldData.buildings2D.forEach((b) => {
       ctx.fillStyle = b.col || "#4e5968";
@@ -1758,11 +1803,13 @@
       const bob = (player.grounded && gameState === "PLAYING") ? Math.abs(Math.sin(player.anim)) * 0.04 : 0;
       drawVAO(playerMesh, mvp, player.x, player.y + bob, player.z, [0, player.yaw, 0]);
     }
-    civilians.forEach((c) => drawVAO(c.mesh, mvp, c.x, W.groundHeight(c.x, c.z) + Math.abs(Math.sin(c.anim)) * 0.03, c.z, [0, c.yaw, 0]));
-    police.forEach((p) => { if (p.alive) drawVAO(copMesh, mvp, p.x, W.groundHeight(p.x, p.z) + Math.abs(Math.sin(p.anim)) * 0.035, p.z, [0, p.yaw, 0]); });
-    soldiers.forEach((s) => { if (s.alive) drawVAO(milMesh, mvp, s.x, W.groundHeight(s.x, s.z), s.z, [0, s.yaw, 0]); });
-    trafficCars.forEach((c) => drawVAO(c.mesh, mvp, c.x, c.y, c.z, [c.pitchLean, c.yaw, c.rollLean]));
-    policeCars.forEach((pc) => { if (pc.active) drawVAO(policeCarMesh, mvp, pc.x, pc.y, pc.z, [pc.pitchLean, pc.yaw, pc.rollLean]); });
+    // Avoid submitting detailed actor meshes once they're too far away to read.
+    const nearby = (actor, range) => (actor.x - eye[0]) ** 2 + (actor.z - eye[2]) ** 2 < range ** 2;
+    civilians.forEach((c) => { if (nearby(c, 220)) drawVAO(c.mesh, mvp, c.x, W.groundHeight(c.x, c.z) + Math.abs(Math.sin(c.anim)) * 0.03, c.z, [0, c.yaw, 0]); });
+    police.forEach((p) => { if (p.alive && nearby(p, 220)) drawVAO(copMesh, mvp, p.x, W.groundHeight(p.x, p.z) + Math.abs(Math.sin(p.anim)) * 0.035, p.z, [0, p.yaw, 0]); });
+    soldiers.forEach((s) => { if (s.alive && nearby(s, 220)) drawVAO(milMesh, mvp, s.x, W.groundHeight(s.x, s.z), s.z, [0, s.yaw, 0]); });
+    trafficCars.forEach((c) => { if (nearby(c, 340)) drawVAO(c.mesh, mvp, c.x, c.y, c.z, [c.pitchLean, c.yaw, c.rollLean]); });
+    policeCars.forEach((pc) => { if (pc.active && nearby(pc, 340)) drawVAO(policeCarMesh, mvp, pc.x, pc.y, pc.z, [pc.pitchLean, pc.yaw, pc.rollLean]); });
     jets.forEach((j) => drawVAO(j.mesh, mvp, j.x, j.y, j.z, [-j.pitch, j.yaw, -j.roll]));
 
     // 3. Animated Harbor Bay Water Shader (Drawn AFTER opaque world for 80% Early-Z skip!)

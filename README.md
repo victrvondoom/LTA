@@ -8,26 +8,26 @@
   - `16` procedural `256×256` PBR surface layers packed into WebGL2 `TEXTURE_2D_ARRAY` (`996,912` static vertex floats, `55` building colliders) with Early-Z land-before-water depth ordering and back-face culling.
   - Stepped downtown skyscrapers (Maze/Empire/San Coast towers, mullioned glass facades, Art Deco limestone, lit night windows), two illuminated suspension bridges, **Bayfront Neon Arena**, spinning **Ferris Wheel** (`16,128` floats), **6 Stunt Ramps**, and **Fresnel-reflective Bay Water** (`4,608` floats) with swimming & buoyancy physics.
   - Switchable lighting & atmospheric sky dome (`[T]`): `DUSK`, `DAY`, `NIGHT`, and `DYNAMIC`.
-- **Corner Radar Minimap & Strategic Full Map (`[M]`)**:
+- **Corner Radar Minimap & Westhaven Map**:
   - Live `162×162px` bottom-left Radar (`#minimap-canvas`) showing roads, buildings, player heading, police, storable shops/bank, and the red Fort Westhaven perimeter.
-  - Full-screen Strategic Map (`[M]`): click land or choose a landmark to set a GPS destination. The purple route follows land and bridges, reroutes as you move, and appears on the radar. Setting a route never teleports the player or changes the wanted level.
+  - Tap **Map** or the radar, then tap the **Crestmont Heights** pin or any reachable point to set a GPS destination. The purple route follows land and bridges, reroutes as you move, and appears on the radar. Setting a route never teleports the player or changes the wanted level.
 - **Original LTA Shield Logo, Loading Screen & Mini-Cutscenes (`preview/index.html`, `preview/preview.js`)**:
-  - The browser opens on a centered original `LTA` crest and a thin 1%–100% startup bar. Play as **Mason Reed**. Cinematic letterboxed cutscenes (`#cut-top` / `#cut-bot`, `Space` skip) for **Shop Robbery**, **$25,000 National Bank Heist**, and slow-motion **Stunt Jumps**.
-- **Shops (`[1]/[2]` & `[E]`), Vehicles (`CAR_1..12`), Combat (`[F]`/Click) & Fort Westhaven Airbase (`JET_1..5`)**:
+  - The browser opens on a centered original `LTA` crest and a thin 1%–100% startup bar. Play as **Nolan Hayes**. Cinematic letterboxed cutscenes (`#cut-top` / `#cut-bot`, `Space` skip) for **Shop Robbery**, **$25,000 National Bank Heist**, and slow-motion **Stunt Jumps**.
+- **Shops (`[1]/[2]` & `[E]`), Vehicles (`CAR_1..12`), Combat (on-screen Fight or click) & Fort Westhaven Airbase (`JET_1..5`)**:
   - **4 Shops** (`SHOP_PLAZA`, `SHOP_CAFE`, `SHOP_TECH`, `SHOP_HARBOR`): buy **Energy Snack** (`[1]`, `-$50`, `+40 HP`), buy **Tactical Rifle + Armor** (`[2]`, `-$450`, `100 HP`, unlocks Rifle), or press `[E]` to rob for cash + `2★`.
-  - **12 Driveable Vehicles (`CAR_1..12`)**: Press `[E]` to smash the auto-glass window with 3D ice-blue shard particles, drive with chassis pitch/roll lean, headlight cones, drift tire smoke, and safe exit.
+  - **Drivable Vehicles**: Press `[E]` to smash the auto-glass window with 3D ice-blue shard particles, drive with chassis pitch/roll lean, headlight cones, drift tire smoke, and safe exit.
   - **5-Star Police Escalation & Fort Westhaven Military Base (`5 Jets`, `8 Soldiers`)**: Stealing/fighting/robbing escalates up to `5★`, dispatching cruisers (`P_CAR_1..4`), an overhead **Police Helicopter** (`wanted >= 3`) with searchlight beam cone, and instant **`5★ MILITARY LOCKDOWN`** with live-firing soldiers (`MIL_1..8`) and **5 stealable/flyable jets (`JET_1..5`)** inside Fort Westhaven (`x: -580..-265, z: 240..560`).
 
 ## Controls
 
 | Action | Input |
 |---|---|
-| Walk / Drive / Steer Jet | `W A S D`, Physical `Arrow Keys`, or On-Screen Pad |
+| Walk / Drive / Steer | Arrow keys or the on-screen arrows. In a car, ↑ accelerates, ↓ brakes, and ← / → steer. |
 | Run / Jump / Climb (Jet) | Hold `Shift` or `RUN` / `Space` (`CLIMB ↑` in Jet, `Ctrl` or `DIVE ↓` to dive) |
-| Enter Car or Jet / Rob / Exit | `E` or `INTERACT [E]` / `EXIT VEHICLE [E]` / `EJECT JET [E]` |
+| Interact | `E` or the labelled button for entering, exiting, fighting a Crestmont guard, or collecting cash. |
 | Shop Purchase | `[1]` Snack (`$50`), `[2]` Tactical Rifle + Armor (`$450`) |
-| Combat / Shoot | `F`, Left Mouse Click, or `FIGHT [F]` |
-| Map / Sky Preset / Pause | `M` Full Map, `T` Cycle Sky (`DUSK / DAY / NIGHT / DYNAMIC`), `Esc` / `II PAUSE` |
+| Combat | Tap **Fight** or click the game view. |
+| Map / Sky / Pause | Tap **Map** or the radar, use the Sky button, or tap **Pause**. |
 | Wanted & Traffic Debug | `F6` (`1★`), `F7` (`2–5★` + Helicopter), `F8` (Clear Wanted), `F9` (Traffic Diag) |
 
 ## Verification & Running Locally
@@ -43,8 +43,8 @@
 
 ### Crestmont Heights (browser preview)
 
-Open the map with **M** and choose **Crestmont Heights**. Follow the purple GPS line to North
-Avenue; setting a route never moves Mason. Park by Waverly House or Sterling House, use **F**
-(or **Fight** on touch) near the bodyguard, then walk through the unlocked front door. Use
-**E** (or **Collect Cash**) by the table. Each house has a separate cash reward, collectible
-once per page session. Three distinct luxury cars are parked along the frontage.
+Open **Map** and tap the **Crestmont Heights** pin (or the matching destination button). Tap
+**Back to game** and follow the purple GPS route to North Avenue. The map never moves Nolan.
+Park near Waverly House or Sterling House, press **E** or tap **Fight Guard** near the bodyguard,
+and walk through the unlocked door. Press **E** or tap **Collect Cash** by the table. Each
+house has its own reward, collectible once per page session.

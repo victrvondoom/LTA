@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>LTA 1 — Westhaven Metropolis (Luxury Theft Auto)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; user-select: none; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d131f; touch-action: none; }
-  #gl { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d131f; }
+  #gl { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 
   /* Letterbox Cutscene Bars & Vignette */
   .cutscene-bar {
@@ -149,18 +149,37 @@
     color: #f6d57a; background: rgba(8,12,20,0.78); padding: 1px 5px; border-radius: 4px;
   }
 
-  /* Full-Screen Expandable Map Overlay [M] */
+  /* Full-screen destination map with native modal focus handling. */
   #fullmap-overlay {
-    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(5,9,16,0.84); z-index: 42;
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    border: 0; background: transparent; padding: 10px;
   }
+  #fullmap-overlay[open] { display: flex; align-items: center; justify-content: center; }
+  #fullmap-overlay::backdrop { background: rgba(5,9,16,0.84); }
+  #map-title { color: #f6d57a; letter-spacing: .05em; font-size: clamp(14px, 2.8vw, 20px); }
+  .map-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+  .map-surface { position: relative; width: min(100%, 82vw, 53dvh, 600px); }
+  #gps-crestmont-pin {
+    position: absolute; transform: translate(-50%, -50%); z-index: 1;
+    min-height: 36px; padding: 5px 8px; white-space: nowrap; font-size: clamp(10px, 1.6vw, 12px);
+  }
+  .route-feature { background: #3a2b16; color: #ffe7aa; border-color: #edc058; }
+  .route-feature[aria-pressed="true"] { border-color: #c094ff; color: #f0dcff; background: #2f2046; }
+  #btn-map-hud { background: #f1ca72; border-color: #ffe3a4; color: #231906; }
+  #btn-close-map { min-height: 42px; white-space: nowrap; }
+  .map-pin-icon { color: #edc058; margin-right: 3px; }
+  :where(button):focus-visible { outline: 2px solid #f9dd97; outline-offset: 2px; }
+  #touch-controls button, #minimap-wrap { touch-action: none; }
+  #first-play-hint { max-width: 100%; }
+  #controls-hint { white-space: normal; text-align: center; }
+  #prompt { pointer-events: none; }
   .fullmap-card {
-    max-width: 96vw; max-height: 96vh; overflow: auto;
+    width: min(94vw, 650px); max-height: calc(100dvh - 20px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y;
     background: #101726; border: 2px solid #d4a648; border-radius: 14px; padding: 16px;
     display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f2ede0;
     box-shadow: 0 24px 60px rgba(0,0,0,0.72);
   }
-  #fullmap-canvas { width: min(82vw, 54vh, 600px); height: auto; aspect-ratio: 1; cursor: crosshair; border: 1.5px solid #485b78; border-radius: 8px; background: #091322; }
+  #fullmap-canvas { width: 100%; display: block; height: auto; aspect-ratio: 1; cursor: crosshair; border: 1.5px solid #485b78; border-radius: 8px; background: #091322; }
   #gps-hud { position: absolute; left: 14px; bottom: 184px; max-width: min(88vw, 300px); padding: 6px 10px; border-radius: 6px; background: #151527e8; color: #e6d9ff; font-size: 12px; font-weight: 700; }
   #gps-map-status { font-size: 12px; color: #dbcbfb; text-align: center; }
   .map-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; font-weight: 700; color: #c4d2e4; }
@@ -214,6 +233,32 @@
   }
   .wasted-title { font-size: 46px; font-weight: 900; letter-spacing: 5px; color: #eb4d44; text-shadow: 0 3px 12px rgba(235,77,68,0.45); }
   #respawn-fade { position: fixed; inset: 0; background: #090d14; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; z-index: 55; }
+  @media (max-width: 640px) {
+    .hud-bar { max-width: calc(100% - 20px); top: 8px; left: 10px; gap: 5px; }
+    .hud-bar button { min-height: 36px; padding: 5px 8px; }
+    #zone-badge { max-width: 38vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #btn-time-mode, #btn-ctrl-mode, #pad-layout-btn { display: none; }
+    .status-right { top: 55px; right: 10px; }
+    .star { width: 14px; height: 14px; }
+    .hud-stats { gap: 5px; padding: 5px 7px; }
+    #hp-wrap { width: 60px; }
+    .pad-cluster, .drive-steer-cluster { left: 10px; bottom: 13px; }
+    .drive-steer-cluster { max-width: 48vw; flex-wrap: wrap; }
+    .drive-steer-btn { min-width: 58px; }
+    .action-pad { right: 10px; bottom: 13px; }
+    .action-row { gap: 4px; }
+    .act-btn { padding: 0 7px; min-width: 45px; height: 44px; font-size: 11px; }
+    #minimap-wrap { left: 10px; bottom: 112px; width: 106px; height: 106px; }
+    #gps-hud { left: 10px; bottom: 225px; }
+    #controls-hint, #prompt { bottom: 112px; left: auto; right: 10px; transform: none;
+      max-width: calc(100% - 126px); white-space: normal; text-align: right; }
+    #prompt { bottom: 155px; padding: 6px 8px; }
+    #speed-badge { bottom: 92px; }
+    #toast { top: 125px; width: max-content; max-width: calc(100% - 24px); }
+    .map-legend { display: none !important; }
+    .map-surface { width: min(100%, 78vw, 44dvh); }
+    .fullmap-card { width: 100%; padding: 9px; }
+  }
 </style>
 </head>
 <body>
@@ -271,7 +316,7 @@
     <button id="btn-start" class="menu-btn primary">START GAME</button>
     <button id="btn-cycle-time-menu" class="menu-btn">SKY PRESET: DUSK NEON</button>
     <button id="btn-settings" class="menu-btn">AUDIO &amp; CONTROLS</button>
-    <div class="menu-foot">Walk / Drive / Fly Jets [E] • Fight [F / Click] • Shops [E / 1-2] • Bank Heist • Stunt Ramps • Map [M]</div>
+    <p class="menu-foot" id="first-play-hint">Move with the arrow keys or the on-screen arrows. Press <strong>E</strong> or tap the action button to interact. Tap <strong>Map</strong> to choose a destination.</p>
   </div>
   <div id="settings-card" class="menu-card" style="display:none">
     <div class="boot-title" style="font-size:20px;margin-bottom:10px">AUDIO &amp; SETTINGS</div>
@@ -287,21 +332,24 @@
   <div class="menu-card">
     <div class="boot-title" style="font-size:22px;margin-bottom:12px">GAME PAUSED</div>
     <button id="btn-resume" class="menu-btn primary">▶ RESUME GAME</button>
-    <button id="btn-open-map-pause" class="menu-btn">🗺 VIEW FULL MAP [M]</button>
+    <button id="btn-open-map-pause" class="menu-btn">🗺 OPEN MAP</button>
     <button id="btn-restart" class="menu-btn">↺ RESTART WESTHAVEN</button>
     <button id="btn-title" class="menu-btn">MAIN MENU</button>
   </div>
 </div>
 
-<!-- Full-Screen Large Map Overlay [M] -->
-<div id="fullmap-overlay">
+<!-- Full-screen destination map -->
+<dialog id="fullmap-overlay" aria-labelledby="map-title">
   <div class="fullmap-card">
-    <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
-      <span style="font-weight:900;color:#f6d57a;letter-spacing:1px">WESTHAVEN METROPOLIS — STRATEGIC MAP (1600×1600m)</span>
-      <button id="btn-close-map" class="pill-btn active">CLOSE [M]</button>
+    <div class="map-header">
+      <h2 id="map-title">Westhaven Map</h2>
+      <button id="btn-close-map" type="button" class="pill-btn active" autofocus>Back to game</button>
     </div>
-    <canvas id="fullmap-canvas" width="600" height="600" aria-label="Westhaven map. Tap land to set a GPS destination."></canvas>
-    <div id="gps-map-status" role="status">Click the map or choose a landmark to set a GPS route.</div>
+    <div class="map-surface">
+      <canvas id="fullmap-canvas" width="600" height="600" aria-label="Westhaven map. Tap land to set a GPS destination."></canvas>
+      <button id="gps-crestmont-pin" type="button" class="pill-btn route-feature" aria-pressed="false" aria-label="Set GPS to Crestmont Heights from the map pin"><span class="map-pin-icon" aria-hidden="true">◆</span>Crestmont Heights</button>
+    </div>
+    <div id="gps-map-status" role="status">Choose Crestmont Heights or tap the map to set a route. GPS does not teleport you.</div>
     <div class="map-legend">
       <span style="color:#67d6ff">▲ Player</span>
       <span style="color:#ffd12e">■ Bank ($25K)</span>
@@ -315,12 +363,12 @@
       <button id="gps-bank" class="pill-btn">🏦 National Bank</button>
       <button id="gps-shop" class="pill-btn">🛒 24/7 Shop</button>
       <button id="gps-arena" class="pill-btn">🌊 Bayfront Arena &amp; Pier</button>
-      <button id="gps-crestmont" class="pill-btn">Crestmont Heights</button>
+      <button id="gps-crestmont" type="button" class="pill-btn route-feature" aria-pressed="false">Route to Crestmont Heights</button>
       <button id="gps-mil" class="pill-btn" style="border-color:#ef4444;color:#fca5a5">✈ Military Gate (Danger)</button>
       <button id="gps-clear" class="pill-btn" disabled>Clear route</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- WASTED Overlay -->
 <div id="wasted-overlay">
@@ -338,7 +386,7 @@
     <span id="zone-badge" class="pill-btn">LTA 1 — Downtown Financial</span>
     <button id="hud-pause-btn" class="pill-btn">II PAUSE</button>
     <button id="btn-time-mode" class="pill-btn">🌆 DUSK [T]</button>
-    <button id="btn-map-hud" class="pill-btn">🗺 MAP [M]</button>
+    <button id="btn-map-hud" type="button" class="pill-btn" aria-haspopup="dialog">Map</button>
     <button id="btn-ctrl-mode" class="pill-btn">Controls: BOTH</button>
   </div>
 
@@ -363,24 +411,24 @@
   <div id="gps-hud" hidden></div>
 
   <!-- Bottom-Left Live Radar Minimap -->
-  <div id="minimap-wrap" title="Click or press [M] for Full Map">
+  <button id="minimap-wrap" type="button" aria-label="Open Westhaven map" aria-haspopup="dialog">
     <canvas id="minimap-canvas" width="162" height="162"></canvas>
-    <div id="minimap-tag">RADAR [M]</div>
-  </div>
+    <span id="minimap-tag">OPEN MAP</span>
+  </button>
 
   <div id="traffic-diag"></div>
   <div id="toast"></div>
   <div id="speed-badge">0 KM/H</div>
   <div id="prompt"></div>
-  <div id="controls-hint">WASD/Arrows Move • Shift Run • E Interact • 1/2 Buy • F Fight • M Map • T Sky</div>
+  <div id="controls-hint">↑ ↓ ← → Move · E Interact · Tap Map for GPS</div>
 
   <!-- On-Screen Touch / Click Controls -->
   <div id="touch-controls">
     <div id="virtual-dpad" class="pad-cluster">
       <button id="pad-layout-btn" class="pad-toggle">ARROW PAD</button>
       <div class="dpad-grid">
-        <div></div><button id="v-up" class="dpad-btn">↑</button><div></div>
-        <button id="v-left" class="dpad-btn">←</button><button id="v-down" class="dpad-btn">↓</button><button id="v-right" class="dpad-btn">→</button>
+        <div></div><button id="v-up" class="dpad-btn" aria-label="Move up">↑</button><div></div>
+        <button id="v-left" class="dpad-btn" aria-label="Move left">←</button><button id="v-down" class="dpad-btn" aria-label="Move down">↓</button><button id="v-right" class="dpad-btn" aria-label="Move right">→</button>
       </div>
     </div>
     <div id="drive-steer-pad" class="drive-steer-cluster">
@@ -396,7 +444,7 @@
         <button id="btn-interact" class="act-btn interact">INTERACT [E]</button>
       </div>
       <div class="action-row">
-        <button id="btn-fight" class="act-btn fight">FIGHT [F]</button>
+        <button id="btn-fight" class="act-btn fight">FIGHT</button>
         <button id="btn-run" class="act-btn run">RUN</button>
         <button id="btn-jump" class="act-btn jump">JUMP</button>
       </div>
@@ -404,8 +452,8 @@
     <div id="drive-actions" class="action-pad" style="display:none">
       <button id="btn-exit-car" class="act-btn fight" style="width:100%">EXIT VEHICLE [E]</button>
       <div class="action-row">
-        <button id="v-brake" class="act-btn run">BRAKE</button>
-        <button id="v-accel" class="act-btn jump">ACCEL</button>
+        <button id="v-brake" class="act-btn run">↓ BRAKE</button>
+        <button id="v-accel" class="act-btn jump">↑ ACCELERATE</button>
       </div>
     </div>
   </div>
@@ -416,6 +464,8 @@
 <script src="./lta_textures.js"></script>
 <script src="./lta_world.js"></script>
 <script src="./lta_navigation.js"></script>
+<script src="./lta_people.js"></script>
+<script src="./lta_cars.js"></script>
 <script src="./preview.js"></script>
 </body>
 </html>
