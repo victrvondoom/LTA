@@ -365,6 +365,20 @@
     const BANKS = [{ id: "BANK_WESTHAVEN", name: "NATIONAL BANK VAULT", x: -62, z: 35, loot: 25000, robbed: false }];
     addBox(arr, -62, 0.09, 35, 4.2, 0.08, 4.2, 14, [1.0, 0.82, 0.25], { emit: 1.0 });
 
+    // The shader uses the same practical fixture positions for localized spill.
+    for (const light of global.LTATextures?.PROMENADE_LIGHTS ?? []) {
+      const { x, y, z, tint, pole } = light;
+      if (pole) {
+        addCyl(arr, x, y * 0.5, z, 0.065, 0.105, y, 10, 8, [0.42, 0.40, 0.39], { gloss: 0.36 });
+        addCyl(arr, x, y - 0.13, z, 0.13, 0.18, 0.10, 10, 8, [0.38, 0.37, 0.36]);
+        addCyl(arr, x, y, z, 0.145, 0.14, 0.17, 10, 14, tint, { emit: 0.50 });
+        addCyl(arr, x, y + 0.12, z, 0.15, 0.19, 0.105, 10, 8, [0.38, 0.37, 0.36]);
+      } else {
+        addBox(arr, x, y + 0.09, z + 0.02, 1.24, 0.14, 0.14, 8, [0.42, 0.42, 0.45]);
+        addBox(arr, x, y, z, 1.15, 0.055, 0.11, 14, tint, { emit: 0.55 });
+      }
+    }
+
     // 9. 6 High-Speed Stunt Ramps
     STUNT_RAMPS.forEach((r) => {
       const pitch = -Math.atan2(r.h, r.len);

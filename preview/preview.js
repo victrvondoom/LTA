@@ -36,6 +36,24 @@
   const worldProg = T.createProgram(gl, T.WORLD_VS, T.WORLD_FS);
   const waterProg = T.createProgram(gl, T.WATER_VS, T.WATER_FS);
   const skyProg = T.createProgram(gl, T.SKY_VS, T.SKY_FS);
+  const contactProg = T.createProgram(gl, `#version 300 es
+    precision highp float;
+    layout(location=0) in vec2 aCorner;
+    layout(location=1) in vec3 aGround;
+    uniform mat4 uMVP;
+    out vec2 vCorner;
+    void main() {
+      vCorner = aCorner;
+      gl_Position = uMVP * vec4(aGround + vec3(aCorner.x * 0.44, 0.018, aCorner.y * 0.37), 1.0);
+    }`, `#version 300 es
+    precision mediump float;
+    in vec2 vCorner;
+    out vec4 outColor;
+    void main() {
+      float alpha = 0.54 * (1.0 - smoothstep(0.06, 1.0, dot(vCorner, vCorner)));
+      outColor = vec4(0.025, 0.020, 0.031, alpha);
+    }`);
+  const uContactMVP = gl.getUniformLocation(contactProg, "uMVP");
 
   setBoot(48, "Preparing textures…");
   await afterPaint();
@@ -58,6 +76,8 @@
     night: gl.getUniformLocation(worldProg, "uNightMix"),
     desat: gl.getUniformLocation(worldProg, "uDesat"),
     alpha: gl.getUniformLocation(worldProg, "uAlpha"),
+    gaitL: gl.getUniformLocation(worldProg, "uGaitL"),
+    gaitR: gl.getUniformLocation(worldProg, "uGaitR"),
     headPos: gl.getUniformLocation(worldProg, "uHeadPos"),
     headDir: gl.getUniformLocation(worldProg, "uHeadDir"),
     headOn: gl.getUniformLocation(worldProg, "uHeadOn")
@@ -83,7 +103,7 @@
     night: gl.getUniformLocation(skyProg, "uNightMix")
   };
 
-  function makeVAO(vertsFloat32) {
+  function makeVAO(vertsFloat32, parts = null) {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     const buf = gl.createBuffer();
@@ -94,6 +114,13 @@
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, STRIDE, 24);
     gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, STRIDE, 32);
     gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, STRIDE, 44);
+    if (parts) {
+      const rigBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, rigBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, parts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(5);
+      gl.vertexAttribPointer(5, 1, gl.UNSIGNED_BYTE, false, 1, 0);
+    }
     gl.bindVertexArray(null);
     return { vao, buf, count: vertsFloat32.length / W.FLOATS_PER_VERT };
   }
@@ -119,12 +146,16 @@
   const estateMeshes = worldData.ESTATES.map((house) => ({
     house, gate: makeVAO(house.gateVerts), cash: makeVAO(house.cashVerts)
   }));
-  const buildPerson = window.LTACharacter.buildHumanoidVerts;
+  const character = window.LTACharacter;
+  function makePerson(jacket, pants, role) {
+    const rig = character.buildHumanoidRig(jacket, pants, role);
+    return makeVAO(rig.verts, rig.parts);
+  }
   const buildCar = window.LTACars.buildCarVerts;
-  const bodyguardMesh = makeVAO(buildPerson([0.24, 0.25, 0.29], [0.15, 0.16, 0.20], "guard"));
-  const playerMesh = makeVAO(buildPerson([0.16, 0.24, 0.36], [0.16, 0.18, 0.24], "player"));
-  const copMesh = makeVAO(buildPerson([0.12, 0.19, 0.38], [0.10, 0.15, 0.30], "police"));
-  const milMesh = makeVAO(buildPerson([0.28, 0.36, 0.24], [0.24, 0.29, 0.20], "military"));
+  const bodyguardMesh = makePerson([0.24, 0.25, 0.29], [0.15, 0.16, 0.20], "guard");
+  const playerMesh = makePerson([0.16, 0.24, 0.36], [0.16, 0.18, 0.24], "player");
+  const copMesh = makePerson([0.12, 0.19, 0.38], [0.10, 0.15, 0.30], "police");
+  const milMesh = makePerson([0.28, 0.36, 0.24], [0.24, 0.29, 0.20], "military");
   const policeCarMesh = makeVAO(buildCar([0.14, 0.16, 0.22], "police"));
   const fighterJetMesh = makeVAO(worldData.buildJetVerts("fighter"));
   const cargoJetMesh = makeVAO(worldData.buildJetVerts("cargo"));
@@ -135,7 +166,7 @@
     tailRotor: makeVAO(heliPartsRaw.tailRotor),
     beam: makeVAO(heliPartsRaw.beam)
   };
-  const civMeshes = worldData.CIV_SPAWNS.map((c) => makeVAO(buildPerson(c.col, [0.18, 0.22, 0.30], "civ")));
+  const civMeshes = worldData.CIV_SPAWNS.map((c) => makePerson(c.col, [0.18, 0.22, 0.30], "civ"));
 
   // Particle unit cube mesh (scaled cleanly or tiny shards!)
   function makeParticleMesh(size, col, emit = 0.8, tile = 14) {
@@ -293,7 +324,7 @@
 
   let player = {
     name: "Nolan Hayes",
-    x: -24, y: 0.06, z: 22, vy: 0, yaw: Math.PI * 0.8, grounded: true, swimming: false, anim: 0,
+    x: -24, y: 0.06, z: 22, vy: 0, yaw: Math.PI * 0.8, grounded: true, swimming: false,
     hp: 100, maxHp: 100, cash: 1500, hasRifle: false,
     drivingCar: null, flyingJet: null
   };
@@ -1119,6 +1150,39 @@
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
   window.addEventListener("blur", clearInputs);
 
+  const standingGait = character.createGait();
+  const movingHumans = [player, ...civilians, ...police, ...soldiers, ...worldData.ESTATES.map(house => house.guard)];
+  for (const actor of movingHumans) {
+    actor.gait = character.createGait();
+    actor.gaitX = actor.x;
+    actor.gaitZ = actor.z;
+  }
+  const contactPoints = new Float32Array(movingHumans.length * 3);
+  const contactMesh = makePosOnlyVAO(new Float32Array([-1,-1, -1,1, 1,-1, 1,1]), 2);
+  const contactBuffer = gl.createBuffer();
+  gl.bindVertexArray(contactMesh.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, contactBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, contactPoints.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(1, 1);
+  gl.bindVertexArray(null);
+
+  function updateHumanGaits(dt) {
+    for (const actor of movingHumans) {
+      const distance = Math.hypot(actor.x - actor.gaitX, actor.z - actor.gaitZ) || 0;
+      actor.gaitX = actor.x;
+      actor.gaitZ = actor.z;
+      const walking = actor === player
+        ? player.grounded && !player.swimming && !player.drivingCar && !player.flyingJet && !activeCutscene
+        : actor.alive !== false && actor.hp !== 0;
+      const running = actor === player
+        ? Boolean(keys.ShiftLeft || keys.ShiftRight || vRunPointers.size)
+        : distance > 4.2 * dt;
+      character.stepGait(actor.gait, dt, distance, running, walking);
+    }
+  }
+
   // ---- Step Simulation ----
   function stepPlayer(dt) {
     if (player.drivingCar) { stepDriving(dt); return; }
@@ -1141,7 +1205,6 @@
       const wx = sF * f + sR * r, wz = cF * f + cR * r;
       player.x += wx * maxSpd * dt; player.z += wz * maxSpd * dt;
       player.yaw = lerpAngle(player.yaw, Math.atan2(wx, wz), dt * 11);
-      player.anim += dt * (isRun ? 13 : 9);
       if (manualOrbitTimer <= 0 && !dragging) camYaw = lerpAngle(camYaw, player.yaw + Math.PI, dt * 2.2);
       if (player.swimming && Math.random() < dt * 8) spawnParticles(player.x, -1.52, player.z, fxSplashMesh, 2, 2.5, 0.55);
     }
@@ -1593,6 +1656,39 @@
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
   }
 
+  function drawContactShadows(mvp, eye) {
+    let size = 0;
+    for (const actor of movingHumans) {
+      if (actor.alive === false || actor.hp <= 0) continue;
+      if (actor === player && (!player.grounded || player.swimming || player.drivingCar || player.flyingJet)) continue;
+      if ((actor.x - eye[0]) ** 2 + (actor.z - eye[2]) ** 2 > 48 ** 2) continue;
+      const y = W.groundHeight(actor.x, actor.z);
+      if (y < -0.5) continue;
+      contactPoints[size++] = actor.x;
+      contactPoints[size++] = y;
+      contactPoints[size++] = actor.z;
+    }
+    if (!size) return;
+    gl.useProgram(contactProg);
+    gl.uniformMatrix4fv(uContactMVP, false, mvp);
+    gl.bindVertexArray(contactMesh.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, contactBuffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, contactPoints, 0, size);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, size / 3);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.useProgram(worldProg);
+  }
+
+  function drawHuman(mesh, mvp, actor, height, rot, gait = actor.gait) {
+    gl.uniform4fv(uW.gaitL, gait.left);
+    gl.uniform4fv(uW.gaitR, gait.right);
+    drawVAO(mesh, mvp, actor.x, height + gait.pelvis, actor.z, rot);
+  }
+
   function updateZoneText() {
     let zt = "LTA 1 — Downtown Financial";
     if (W.inMilitaryBase(player.x, player.z)) zt = "FORT WESTHAVEN [5★ RESTRICTED]";
@@ -1677,6 +1773,7 @@
       }
       stepTraffic(dt);
       stepPoliceAndMilitary(dt);
+      updateHumanGaits(dt);
       updateZoneText();
     }
 
@@ -1789,25 +1886,26 @@
     }
 
     drawVAO(staticMesh, mvp, 0, 0, 0);
+    drawContactShadows(mvp, eye);
     drawVAO(ferrisMesh, mvp, 468, 22, -185, [0, 0, now * 0.0004]);
     for (const { house, gate, cash } of estateMeshes) {
       if (Math.hypot(eye[0] - house.x, eye[2] - house.z) > 250) continue;
       if (!house.gate.open) drawVAO(gate, mvp, 0, 0, 0);
       if (!house.looted) drawVAO(cash, mvp, 0, 0, 0);
       const g = house.guard;
-      if (g.hp > 0) drawVAO(bodyguardMesh, mvp, g.x, W.groundHeight(g.x, g.z), g.z, [0, g.yaw, g.stagger * 0.16]);
-      else drawVAO(bodyguardMesh, mvp, g.x, 0.23, g.z, [Math.PI / 2, g.yaw, 0]);
+      if (g.hp > 0) drawHuman(bodyguardMesh, mvp, g, W.groundHeight(g.x, g.z), [0, g.yaw, g.stagger * 0.16]);
+      else drawHuman(bodyguardMesh, mvp, g, 0.23, [Math.PI / 2, g.yaw, 0], standingGait);
     }
 
     if (!player.drivingCar && !player.flyingJet) {
-      const bob = (player.grounded && gameState === "PLAYING") ? Math.abs(Math.sin(player.anim)) * 0.04 : 0;
-      drawVAO(playerMesh, mvp, player.x, player.y + bob, player.z, [0, player.yaw, 0]);
+      drawHuman(playerMesh, mvp, player, player.y, [0, player.yaw, 0],
+        player.grounded && !player.swimming && gameState === "PLAYING" && !fullMapOpen && !activeCutscene ? player.gait : standingGait);
     }
     // Avoid submitting detailed actor meshes once they're too far away to read.
     const nearby = (actor, range) => (actor.x - eye[0]) ** 2 + (actor.z - eye[2]) ** 2 < range ** 2;
-    civilians.forEach((c) => { if (nearby(c, 220)) drawVAO(c.mesh, mvp, c.x, W.groundHeight(c.x, c.z) + Math.abs(Math.sin(c.anim)) * 0.03, c.z, [0, c.yaw, 0]); });
-    police.forEach((p) => { if (p.alive && nearby(p, 220)) drawVAO(copMesh, mvp, p.x, W.groundHeight(p.x, p.z) + Math.abs(Math.sin(p.anim)) * 0.035, p.z, [0, p.yaw, 0]); });
-    soldiers.forEach((s) => { if (s.alive && nearby(s, 220)) drawVAO(milMesh, mvp, s.x, W.groundHeight(s.x, s.z), s.z, [0, s.yaw, 0]); });
+    civilians.forEach((c) => { if (nearby(c, 220)) drawHuman(c.mesh, mvp, c, W.groundHeight(c.x, c.z), [0, c.yaw, 0]); });
+    police.forEach((p) => { if (p.alive && nearby(p, 220)) drawHuman(copMesh, mvp, p, W.groundHeight(p.x, p.z), [0, p.yaw, 0]); });
+    soldiers.forEach((s) => { if (s.alive && nearby(s, 220)) drawHuman(milMesh, mvp, s, W.groundHeight(s.x, s.z), [0, s.yaw, 0]); });
     trafficCars.forEach((c) => { if (nearby(c, 340)) drawVAO(c.mesh, mvp, c.x, c.y, c.z, [c.pitchLean, c.yaw, c.rollLean]); });
     policeCars.forEach((pc) => { if (pc.active && nearby(pc, 340)) drawVAO(policeCarMesh, mvp, pc.x, pc.y, pc.z, [pc.pitchLean, pc.yaw, pc.rollLean]); });
     jets.forEach((j) => drawVAO(j.mesh, mvp, j.x, j.y, j.z, [-j.pitch, j.yaw, -j.roll]));
@@ -1886,6 +1984,12 @@
     player: {
       name: player.name,
       x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2),
+      grounded: player.grounded,
+      gait: {
+        phase: player.gait.phase, blend: player.gait.weight, run: player.gait.run,
+        speed: player.gait.speed ?? 0, pelvis: player.gait.pelvis,
+        left: Array.from(player.gait.left), right: Array.from(player.gait.right)
+      },
       yaw: +player.yaw.toFixed(2), hp: Math.round(player.hp), cash: player.cash,
       hasRifle: player.hasRifle, swimming: player.swimming,
       driving: player.drivingCar ? player.drivingCar.id : null,

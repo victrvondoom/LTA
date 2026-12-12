@@ -5,6 +5,18 @@
   const TILE_COUNT = 16;
   const TILE_PX = 256;
 
+  // Positions are shared with lta_world.js so the emissive fixtures and their spill agree.
+  const PROMENADE_LIGHTS = [
+    { x: -36, y: 3.7, z: 15.6, radius: 14, tint: [1.0, 0.67, 0.34], pole: true },
+    { x: -12, y: 3.7, z: 15.6, radius: 14, tint: [1.0, 0.73, 0.42], pole: true },
+    { x: 45.6, y: 3.4, z: 13.65, radius: 11, tint: [0.95, 0.22, 0.48], pole: false },
+    { x: 58.4, y: 3.4, z: 13.65, radius: 11, tint: [0.28, 0.58, 1.0], pole: false }
+  ];
+  const glArray = (a) => a.map((n) => n.toFixed(3)).join(", ");
+  const PROMENADE_SPILL = PROMENADE_LIGHTS.map(({ x, y, z, radius, tint }) =>
+    `      local += practicalLight(vec3(${glArray([x, y, z])}), vec3(${glArray(tint)}), ${radius.toFixed(1)}, N, V, albedo, gloss);`).join("\n");
+
+
   function hash2(x, y) {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
     return n - Math.floor(n);
@@ -40,6 +52,41 @@
     }
     dc.putImageData(dImg, 0, 0);
     pc.putImageData(pImg, 0, 0);
+  }
+
+  // Smoothed lattice noise whose lattice wraps at the tile boundary. It is
+  // evaluated only at startup; the renderer still samples the same two mipmapped arrays.
+  function tileNoise(gridSize, salt) {
+    const grid = Array.from({ length: gridSize * gridSize }, (_, i) =>
+      hash2(i % gridSize + 17.1 * salt, Math.floor(i / gridSize) + 23.3 * salt));
+    const step = TILE_PX / gridSize;
+    return (x, y) => {
+      const ix = Math.floor(x / step), iy = Math.floor(y / step);
+      const fx = x / step - ix, fy = y / step - iy;
+      const tx = fx * fx * (3 - 2 * fx), ty = fy * fy * (3 - 2 * fy);
+      const x0 = ((ix % gridSize) + gridSize) % gridSize, x1 = (x0 + 1) % gridSize;
+      const y0 = ((iy % gridSize) + gridSize) % gridSize, y1 = (y0 + 1) % gridSize;
+      const a = grid[y0 * gridSize + x0], b = grid[y0 * gridSize + x1];
+      const c = grid[y1 * gridSize + x0], d = grid[y1 * gridSize + x1];
+      return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+    };
+  }
+
+  function paintSurface(dc, pc, sample) {
+    const diffuse = dc.createImageData(TILE_PX, TILE_PX);
+    const props = pc.createImageData(TILE_PX, TILE_PX);
+    for (let y = 0; y < TILE_PX; y++) for (let x = 0; x < TILE_PX; x++) {
+      const i = (y * TILE_PX + x) * 4;
+      sample(x, y, diffuse.data, props.data, i);
+      diffuse.data[i + 3] = props.data[i + 3] = 255;
+    }
+    dc.putImageData(diffuse, 0, 0);
+    pc.putImageData(props, 0, 0);
+  }
+
+  function surfacePixel(d, p, i, r, g, b, gloss, height) {
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    p[i] = 0; p[i + 1] = gloss; p[i + 2] = height;
   }
 
   function buildTextureLayers() {
@@ -85,52 +132,75 @@
       }
     });
 
-    // 2: Brick Masonry & Urban Facade
+    // 2: Fired-clay masonry, recessed mortar, and window returns.
     layers[2] = makeTile((dc, pc) => {
-      noiseFill(dc, pc, 134, 72, 58, 28, 0, 42, 48);
-      for (let by = 0; by < TILE_PX; by += 8) {
-        dc.fillStyle = "rgba(182,168,154,0.22)"; dc.fillRect(0, by, TILE_PX, 1.5);
-        const shift = ((by / 8) % 2) * 10;
-        for (let bx = 0; bx < TILE_PX; bx += 20) dc.fillRect((bx + shift) % TILE_PX, by, 1.5, 8);
-      }
+      const weather = tileNoise(8, 2);
+      paintSurface(dc, pc, (x, y, d, p, i) => {
+        const row = y >> 3, by = y & 7;
+        const stagger = (row & 1) * 16;
+        const bx = (x + stagger) & 31;
+        const col = ((x + stagger) >> 5) & 7;
+        const grain = hash2(x + 67, y - 37) - 0.5;
+        const climate = (weather(x, y) - 0.5) * 16;
+        if (by === 0 || bx === 0) {
+          const mortar = 103 + grain * 23 + climate;
+          surfacePixel(d, p, i, mortar + 10, mortar + 5, mortar, 27, 94);
+        } else {
+          const brick = (hash2(col + 7, row + 17) - 0.5) * 40;
+          const bevel = by === 1 ? 12 : by === 7 || bx === 31 ? -12 : 0;
+          const tone = grain * 21 + brick + bevel + climate;
+          surfacePixel(d, p, i, 143 + tone, 84 + tone * 0.8, 67 + tone * 0.7, 37, 147 + grain * 24);
+        }
+      });
       const cols = 4, rows = 4, cw = TILE_PX / cols, rh = TILE_PX / rows;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         const wx = c * cw + 13, wy = r * rh + 11, ww = cw - 26, wh = rh - 22;
-        dc.fillStyle = "#9b9286"; dc.fillRect(wx - 3, wy - 3, ww + 6, wh + 6);
-        const lit = hash2(c * 17 + r, r * 23) > 0.48 ? 1 : 0;
-        dc.fillStyle = lit ? "#94845b" : "#223344"; dc.fillRect(wx, wy, ww, wh);
-        pc.fillStyle = `rgb(${lit ? 195 : 0},210,80)`; pc.fillRect(wx, wy, ww, wh);
+        dc.fillStyle = "#63574e"; dc.fillRect(wx - 3, wy - 3, ww + 6, wh + 7);
+        dc.fillStyle = "#b4a18a"; dc.fillRect(wx - 2, wy - 3, ww + 4, 2);
+        dc.fillStyle = "#9b8977"; dc.fillRect(wx - 3, wy + wh, ww + 6, 3);
+        const lit = hash2(c * 17 + r, r * 23) > 0.48;
+        const pane = dc.createLinearGradient(wx, wy, wx, wy + wh);
+        pane.addColorStop(0, lit ? "#b9a477" : "#45566a");
+        pane.addColorStop(0.55, lit ? "#87734e" : "#273442");
+        pane.addColorStop(1, lit ? "#5f4f39" : "#17202c");
+        dc.fillStyle = pane; dc.fillRect(wx, wy, ww, wh);
+        pc.fillStyle = `rgb(${lit ? 155 : 0},188,85)`; pc.fillRect(wx, wy, ww, wh);
+        dc.fillStyle = "#444349"; dc.fillRect(wx + (ww >> 1), wy, 1, wh); dc.fillRect(wx, wy + (wh >> 1), ww, 1);
+        pc.fillStyle = "rgb(0,62,128)"; pc.fillRect(wx + (ww >> 1), wy, 1, wh); pc.fillRect(wx, wy + (wh >> 1), ww, 1);
       }
     });
 
-    // 3: Realistic Micro-Aggregate Damp Asphalt (seamless random noise, zero polka-dots!)
+    // 3: Basalt aggregate with softly varying wear and isolated damp patches.
     layers[3] = makeTile((dc, pc) => {
-      const dImg = dc.createImageData(TILE_PX, TILE_PX);
-      const pImg = pc.createImageData(TILE_PX, TILE_PX);
-      const dd = dImg.data, pd = pImg.data;
-      for (let y = 0; y < TILE_PX; y++) for (let x = 0; x < TILE_PX; x++) {
-        const i = (y * TILE_PX + x) * 4;
-        const grain = hash2(x * 1.17, y * 1.31);
-        const coarse = hash2((x >> 2) * 0.71, (y >> 2) * 0.97);
-        const damp = Math.max(0, Math.min(1, coarse * 0.7 + (grain - 0.5) * 0.35));
-        const v = (grain - 0.5) * 20 + (coarse - 0.5) * 10;
-        dd[i] = Math.max(0, 38 + v); dd[i + 1] = Math.max(0, 41 + v); dd[i + 2] = Math.max(0, 46 + v); dd[i + 3] = 255;
-        pd[i] = 0; pd[i + 1] = Math.round(70 + damp * 110); pd[i + 2] = Math.round(108 + grain * 45); pd[i + 3] = 255;
-      }
-      dc.putImageData(dImg, 0, 0);
-      pc.putImageData(pImg, 0, 0);
+      const broad = tileNoise(4, 3), fine = tileNoise(16, 4);
+      paintSurface(dc, pc, (x, y, d, p, i) => {
+        const grain = hash2(x + 13, y + 41);
+        const clouds = broad(x, y), fines = fine(x, y);
+        const damp = Math.max(0, Math.min(1, (clouds + fines * 0.24 - 0.33) * 1.5));
+        // Sparse brighter stones; variation stays slight so distance mip levels
+        // blend into asphalt rather than showing repeating high-contrast spots.
+        const aggregate = (grain - 0.5) * 20 + (grain > 0.97 ? 17 : 0);
+        const tone = 51 + aggregate + (fines - 0.5) * 11 - damp * 9;
+        surfacePixel(d, p, i, tone, tone + 3, tone + 6, 58 + 72 * damp, 119 + 22 * grain);
+      });
     });
 
     // 4: Road Markings
     layers[4] = makeTile((dc, pc) => noiseFill(dc, pc, 228, 214, 148, 14, 12, 90, 18));
 
-    // 5: Concrete Sidewalk & Plaza Pavers
+    // 5: Broom-finished concrete; expansion joints have a dark recess and a light lip.
     layers[5] = makeTile((dc, pc) => {
-      noiseFill(dc, pc, 158, 161, 165, 16, 0, 52, 22);
-      for (let g = 0; g < TILE_PX; g += 32) {
-        dc.fillStyle = "rgba(75,80,88,0.36)"; dc.fillRect(g, 0, 2, TILE_PX); dc.fillRect(0, g, TILE_PX, 2);
-        pc.fillStyle = "rgb(0,25,95)"; pc.fillRect(g, 0, 2, TILE_PX); pc.fillRect(0, g, TILE_PX, 2);
-      }
+      const mottling = tileNoise(16, 5);
+      paintSurface(dc, pc, (x, y, d, p, i) => {
+        const px = x & 63, py = y & 63;
+        const grain = hash2(x + 17, y + 52) - 0.5;
+        const slab = (hash2((x >> 6) + 2, (y >> 6) + 15) - 0.5) * 21;
+        const texture = (mottling(x, y) - 0.5) * 24 + grain * 22;
+        const recessed = px < 2 || py < 2;
+        const rim = px === 2 || py === 2;
+        const tone = recessed ? 91 + texture * 0.7 : 151 + slab + texture + (rim ? 13 : 0) + (y % 3 === 0 ? 2.5 : 0);
+        surfacePixel(d, p, i, tone + 5, tone + 4, tone + 2, recessed ? 24 : 43, recessed ? 90 : 134);
+      });
     });
 
     // 6: Park Turf & Coastal Palms Canopy
@@ -252,6 +322,10 @@
   layout(location=2) in vec2 aUV;
   layout(location=3) in vec3 aTint;
   layout(location=4) in vec3 aMat;
+  layout(location=5) in float aPart; // 0 for world geometry; L/R legs and arms are 1–4.
+
+  uniform vec4 uGaitL;
+  uniform vec4 uGaitR;
 
   uniform mat4 uMVP;
   uniform vec3 uOffset;
@@ -272,10 +346,34 @@
     return vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
   }
 
+  vec2 flex(vec2 v, float angle) {
+    float c = cos(angle), s = sin(angle);
+    return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+  }
+
   void main() {
-    vec3 rp = rotateEuler(aPos, uRot) + uOffset;
+    vec3 pos = aPos, norm = aNorm;
+    if (aPart > 0.5) {
+      vec4 gait = (aPart == 1.0 || aPart == 3.0) ? uGaitL : uGaitR;
+      if (aPart < 2.5) {
+        // Hierarchical ankle, knee and hip rotations. Smooth joint influence keeps the
+        // continuous trouser mesh intact and leaves the top sewn into the pelvis.
+        float ankle = gait.w * (1.0 - smoothstep(0.11, 0.18, aPos.y));
+        float knee = gait.y * (1.0 - smoothstep(0.41, 0.51, aPos.y));
+        float hip = gait.x * (1.0 - smoothstep(0.76, 0.885, aPos.y));
+        pos.yz = flex(pos.yz - vec2(0.10, 0.0), ankle) + vec2(0.10, 0.0);
+        pos.yz = flex(pos.yz - vec2(0.46, 0.0), knee) + vec2(0.46, 0.0);
+        pos.yz = flex(pos.yz - vec2(0.88, 0.0), hip) + vec2(0.88, 0.0);
+        norm.yz = flex(norm.yz, hip + knee + ankle);
+      } else {
+        float arm = gait.z * (1.0 - smoothstep(1.33, 1.43, aPos.y));
+        pos.yz = flex(pos.yz - vec2(1.39, 0.0), arm) + vec2(1.39, 0.0);
+        norm.yz = flex(norm.yz, arm);
+      }
+    }
+    vec3 rp = rotateEuler(pos, uRot) + uOffset;
     vWorldPos = rp;
-    vNorm = normalize(rotateEuler(aNorm, uRot));
+    vNorm = normalize(rotateEuler(norm, uRot));
     vUV = aUV;
     vTint = aTint;
     vMat = aMat;
@@ -306,6 +404,25 @@
   uniform float uHeadOn;
 
   out vec4 outColor;
+
+  // Local lighting in Westhaven's first walkable block only. The broad specular
+  // lobe represents rough wet pavement, not a screen-space reflection.
+  vec3 practicalLight(vec3 lightPos, vec3 color, float radius,
+                      vec3 n, vec3 view, vec3 albedo, float gloss) {
+    vec3 delta = lightPos - vWorldPos;
+    float dist2 = dot(delta, delta);
+    float envelope = max(0.0, 1.0 - dist2 / (radius * radius));
+    vec3 dir = delta * inversesqrt(max(dist2, 0.001));
+    float lambert = max(0.0, dot(n, dir));
+    vec3 halfDir = dir + view;
+    float halfDot = max(0.0, dot(n, halfDir * inversesqrt(max(dot(halfDir, halfDir), 0.001))));
+    float h2 = halfDot * halfDot;
+    float h4 = h2 * h2;
+    float h8 = h4 * h4;
+    // Keep wall highlights low and let near-horizontal surfaces catch the light.
+    float wetResponse = max(0.12, n.y) * max(0.0, gloss - 0.12) * h8;
+    return color * (envelope * envelope) * (albedo * lambert * 1.22 + wetResponse * 0.40);
+  }
 
   void main() {
     vec3 tc = vec3(vUV, vMat.x);
@@ -346,6 +463,13 @@
              + reflSky * (gloss * fresnel * 0.52)
              + uSunCol * spec
              + albedo * emitMask * (1.20 + vMat.y * 0.75);
+
+    if (uNightMix > 0.04 && vWorldPos.y < 11.0 &&
+        vWorldPos.x > -50.0 && vWorldPos.x < 70.0 && vWorldPos.z > 1.5 && vWorldPos.z < 30.0) {
+      vec3 local = vec3(0.0);
+${PROMENADE_SPILL}
+      lit += local * smoothstep(0.04, 0.88, uNightMix);
+    }
 
     float camDist = length(uEye - vWorldPos);
     float fog = clamp((camDist - 45.0) * 0.00125, 0.0, 0.88);
@@ -448,6 +572,7 @@
   }`;
 
   global.LTATextures = {
+    PROMENADE_LIGHTS,
     buildTextureLayers,
     createGLTextureArray,
     createProgram,

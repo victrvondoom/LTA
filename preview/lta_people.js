@@ -84,7 +84,8 @@
     }
   }
 
-  function head(out, skin, hair, brow, role) {
+  function head(out, skin, hair, brow, role, variety) {
+    const firstHeadVertex = out.length;
     const h = [
       [1.550, 0, 0.040, 0, 0], [1.562, 0, 0.033, 0.046, 0.039],
       [1.582, 0, 0.017, 0.068, 0.061], [1.604, 0, 0.011, 0.081, 0.076],
@@ -97,8 +98,10 @@
     // Sculpted nose bridge, tip, socket recess and cheek volume in the head surface.
     loft(out, h, 24, (p, angle) => {
       const front = Math.max(0, Math.cos(angle));
-      const jawShade = role === "player" && p[1] < 1.612 ? 0.08 * front : 0;
-      return blend(tint(skin, 0.95 + 0.06 * front), brow, jawShade);
+      const chin = Math.exp(-(((p[1] - 1.588) / 0.024) ** 2));
+      const temples = Math.exp(-(((p[1] - 1.675) / 0.032) ** 2)) * (1 - front);
+      const stubble = role === "player" ? 0.16 * chin * front : 0.03 * chin;
+      return blend(tint(skin, 0.94 + 0.07 * front - 0.09 * temples), brow, stubble);
     }, {
       gloss: 0.16, light: 0.11,
       shape(x, y, z, s, c) {
@@ -153,9 +156,21 @@
         return [x + grain * s, y + hairline + grain, z + grain * c];
       }
     });
+
+    // Vary the silhouette, not just clothing colors. Width, depth and vertical
+    // scaling apply to the entire head so eyes and other features stay fitted.
+    const [width, height, depth] = swept ? [0.97, 1.025, 1.02] :
+      [[1.10, 0.97, 0.96], [0.94, 1.03, 1.07], [1.04, 1.04, 0.97], [0.92, 1.00, 1.03]][variety];
+    for (let i = firstHeadVertex; i < out.length; i += 14) {
+      out[i] *= width;
+      out[i + 1] = 1.56 + (out[i + 1] - 1.56) * height;
+      out[i + 2] *= depth;
+      const n = unit(out[i + 3] / width, out[i + 4] / height, out[i + 5] / depth);
+      out[i + 3] = n[0]; out[i + 4] = n[1]; out[i + 5] = n[2];
+    }
   }
 
-  function buildHumanoidVerts(jacketCol, pantsCol, role = "civ") {
+  function buildHumanoidVerts(jacketCol, pantsCol, role = "civ", markPart = () => {}) {
     const out = [];
     const uniform = role === "police" || role === "military";
     const formal = role === "guard";
@@ -167,10 +182,18 @@
       [0.14, 0.11, 0.10], [0.32, 0.22, 0.16], [0.15, 0.125, 0.12], [0.36, 0.29, 0.23]
     ][variety];
     const shirt = uniform ? tint(jacketCol, 0.66) : formal ? [0.64, 0.67, 0.70] : clothLining;
-    const sleeve = (p, a) => tint(jacketCol, 0.97 + 0.055 * Math.cos(a - 0.5) + 0.027 * Math.sin(p[1] * 48));
-    const denim = (p, a) => tint(pantsCol, 1 + 0.14 * Math.max(0, Math.cos(a)) + 0.032 * Math.sin(p[1] * 55));
+    const sleeve = (p, a) => {
+      const crease = Math.sin(p[1] * 51 + 2.1 * Math.sin(a)) * Math.exp(-(((p[1] - 1.05) / 0.22) ** 2));
+      return tint(jacketCol, 0.97 + 0.065 * Math.cos(a - 0.5) + 0.04 * crease);
+    };
+    const denim = (p, a) => {
+      const kneeFade = Math.exp(-(((p[1] - 0.46) / 0.16) ** 2));
+      const seam = Math.abs(Math.sin(a)) ** 20;
+      return tint(pantsCol, 0.97 + 0.21 * kneeFade * Math.max(0, Math.cos(a)) - 0.10 * seam);
+    };
 
     for (const s of [-1, 1]) {
+      markPart(out.length / 14, s < 0 ? 1 : 2);
       const x = s * 0.100, z = s * 0.009;
       shoe(out, x, z, formal || uniform);
       loft(out, [
@@ -180,6 +203,7 @@
         [0.519, x - s * 0.009, z + 0.002, 0.071, 0.078], [0.635, x - s * 0.018, z - 0.003, 0.087, 0.084],
         [0.784, x - s * 0.021, z - 0.003, 0.094, 0.092], [0.888, x - s * 0.036, z - 0.003, 0.090, 0.087]
       ], 14, denim, { light: 0.10 });
+      markPart(out.length / 14, s < 0 ? 3 : 4);
       // Joint contours and sewn sleeves rather than detached rectangular limbs.
       loft(out, [
         [0.75, s * 0.259, 0.022, 0.026, 0.031], [0.77, s * 0.263, 0.013, 0.031, 0.039],
@@ -195,6 +219,7 @@
       ], 10, skin, { gloss: 0.14, light: 0.10 });
       oval(out, s * 0.241, 0.708, 0.053, 0.010, 0.025, 0.012, tint(skin, 0.96), 8, 4);
     }
+    markPart(out.length / 14, 0);
     // Hips bridge the trousers beneath the jacket hem.
     loft(out, [
       [0.743, 0, -0.006, 0.117, 0.066], [0.798, 0, -0.010, 0.166, 0.105],
@@ -232,9 +257,80 @@
       [1.503, 0, -0.006, 0.047, 0.049], [1.566, 0, 0.003, 0.045, 0.049],
       [1.582, 0, 0.004, 0, 0]
     ], 14, (p) => p[1] < 1.466 ? tint(jacketCol, 0.65) : skin, { gloss: 0.12, light: 0.09 });
-    head(out, skin, hair, tint(hair, 0.71), role);
+    head(out, skin, hair, tint(hair, 0.71), role, variety);
     return new Float32Array(out);
   }
 
-  root.LTACharacter = Object.freeze({ buildHumanoidVerts });
+  function buildHumanoidRig(jacket, pants, role) {
+    const ranges = [];
+    const verts = buildHumanoidVerts(jacket, pants, role, (start, part) => ranges.push([start, part]));
+    const parts = new Uint8Array(verts.length / 14);
+    for (let i = 0; i < ranges.length; i++) {
+      const [start, part] = ranges[i];
+      parts.fill(part, start, ranges[i + 1]?.[0] ?? parts.length);
+    }
+    return { verts, parts };
+  }
+
+  // These are the rest-pose joint heights used by the vertex shader.
+  const hipY = 0.88, kneeY = 0.46, ankleY = 0.10;
+  const thigh = hipY - kneeY, shin = kneeY - ankleY, reach = thigh + shin;
+  const limit = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => t * t * (3 - 2 * t);
+
+  function createGait() {
+    return { phase: 0, weight: 0, run: 0, pelvis: 0, left: new Float32Array(4), right: new Float32Array(4) };
+  }
+
+  function footTarget(phase, run, weight) {
+    const stance = mix(0.63, 0.49, run);
+    const amplitude = mix(0.28, 0.45, run) * weight;
+    if (phase < stance) return { z: amplitude * (1 - 2 * phase / stance), lift: 0 };
+    const t = (phase - stance) / (1 - stance);
+    const lift = Math.sin(Math.PI * t) ** 2 * mix(0.15, 0.25, run) * weight;
+    return { z: amplitude * (2 * smooth(t) - 1), lift };
+  }
+
+  function solveLeg(out, foot, pelvis, arm) {
+    const down = reach + pelvis - foot.lift;
+    const d = limit(Math.hypot(down, foot.z), Math.abs(thigh - shin) + 0.001, reach);
+    const knee = Math.acos(limit((d * d - thigh * thigh - shin * shin) / (2 * thigh * shin), -1, 1));
+    const hip = -Math.atan2(foot.z, down) - Math.atan2(shin * Math.sin(knee), thigh + shin * Math.cos(knee));
+    out[0] = hip;
+    out[1] = knee;
+    out[2] = arm;
+    out[3] = -hip - knee;
+  }
+
+  function stepGait(state, dt, distance, running = false, grounded = true) {
+    if (!(dt > 0)) return state;
+    state.speed = distance <= 1 && grounded ? distance / dt : 0;
+    const weight = smooth(limit((state.speed - 0.08) / 1.8, 0, 1));
+    state.weight = mix(state.weight, weight, 1 - Math.exp(-(weight > 0 ? 19 : 14) * dt));
+    state.run = mix(state.run, running ? 1 : 0, 1 - Math.exp(-10 * dt));
+    if (weight > 0) {
+      // Travel-driven phase: halting against a wall cannot keep a walk cycle running.
+      const cycleMeters = mix(1.32, 3.05, smooth(limit((state.speed - 1.65) / 3.75, 0, 1))) + 0.86 * state.run;
+      state.phase = (state.phase + distance / cycleMeters) % 1;
+    }
+    if (state.weight < 0.002) {
+      state.weight = state.pelvis = 0;
+      state.left.fill(0);
+      state.right.fill(0);
+      return state;
+    }
+
+    const left = footTarget(state.phase, state.run, state.weight);
+    const right = footTarget((state.phase + 0.5) % 1, state.run, state.weight);
+    // Keep the widest reach attainable by lowering the hips, not stretching the legs.
+    const legCeiling = ({ z, lift }) => Math.sqrt(reach ** 2 - z ** 2) + lift - reach;
+    state.pelvis = Math.min(-0.018 * state.weight, legCeiling(left), legCeiling(right));
+    const arm = Math.cos(state.phase * TAU) * mix(0.31, 0.64, state.run) * state.weight;
+    solveLeg(state.left, left, state.pelvis, arm);
+    solveLeg(state.right, right, state.pelvis, -arm);
+    return state;
+  }
+
+  root.LTACharacter = Object.freeze({ buildHumanoidVerts, buildHumanoidRig, createGait, stepGait });
 })(typeof window === "undefined" ? globalThis : window);
