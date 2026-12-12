@@ -12,33 +12,55 @@
 radius = 0.32
 height = 1.72
 
-[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+[sub_resource type="CapsuleMesh" id="BoxMesh_leg"]
 material = ExtResource("2_pants")
-size = Vector3(0.17, 0.7, 0.18)
+radius = 0.093
+height = 0.73
+radial_segments = 12
+rings = 5
 
-[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
+[sub_resource type="CapsuleMesh" id="BoxMesh_shoe"]
 material = ExtResource("3_shoes")
-size = Vector3(0.18, 0.11, 0.24)
+radius = 0.095
+height = 0.255
+radial_segments = 12
+rings = 5
 
-[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+[sub_resource type="CylinderMesh" id="BoxMesh_torso"]
 material = ExtResource("4_shirt")
-size = Vector3(0.45, 0.6, 0.24)
+top_radius = 0.235
+bottom_radius = 0.165
+height = 0.57
+radial_segments = 20
+rings = 2
 
-[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+[sub_resource type="CapsuleMesh" id="BoxMesh_arm"]
 material = ExtResource("4_shirt")
-size = Vector3(0.14, 0.52, 0.14)
+radius = 0.073
+height = 0.55
+radial_segments = 12
+rings = 5
 
-[sub_resource type="BoxMesh" id="BoxMesh_hand"]
+[sub_resource type="SphereMesh" id="BoxMesh_hand"]
 material = ExtResource("5_skin")
-size = Vector3(0.12, 0.13, 0.13)
+radius = 0.059
+height = 0.143
+radial_segments = 16
+rings = 8
 
-[sub_resource type="BoxMesh" id="BoxMesh_head"]
+[sub_resource type="SphereMesh" id="BoxMesh_head"]
 material = ExtResource("5_skin")
-size = Vector3(0.3, 0.32, 0.3)
+radius = 0.142
+height = 0.33
+radial_segments = 16
+rings = 8
 
-[sub_resource type="BoxMesh" id="BoxMesh_hair"]
+[sub_resource type="SphereMesh" id="BoxMesh_hair"]
 material = ExtResource("6_hair")
-size = Vector3(0.32, 0.12, 0.32)
+radius = 0.145
+height = 0.24
+radial_segments = 16
+rings = 8
 
 [sub_resource type="BoxMesh" id="BoxMesh_alert_bar"]
 material = ExtResource("7_alert")
@@ -67,7 +89,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
 mesh = SubResource("BoxMesh_leg")
 
 [node name="ShoeMesh" type="MeshInstance3D" parent="Visual/LeftLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0.03)
+transform = Transform3D(0.95, 0, 0, 0, 0, 1, 0, -0.59, 0, 0, -0.65, 0.03)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_shoe")
 
@@ -79,44 +101,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
 mesh = SubResource("BoxMesh_leg")
 
 [node name="ShoeMesh" type="MeshInstance3D" parent="Visual/RightLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0.03)
+transform = Transform3D(0.95, 0, 0, 0, 0, 1, 0, -0.59, 0, 0, -0.65, 0.03)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_shoe")
 
 [node name="Torso" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1.11, 0, 0, 0, 1, 0, 0, 0, 0.66, 0, 1.0, 0)
 mesh = SubResource("BoxMesh_torso")
 
 [node name="LeftArmPivot" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.24, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.263, 1.24, 0)
 
 [node name="ArmMesh" type="MeshInstance3D" parent="Visual/LeftArmPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
 mesh = SubResource("BoxMesh_arm")
 
 [node name="HandMesh" type="MeshInstance3D" parent="Visual/LeftArmPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+transform = Transform3D(0.87, 0, 0, 0, 1, 0, 0, 0, 0.79, 0, -0.52, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hand")
 
 [node name="RightArmPivot" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.24, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.263, 1.24, 0)
 
 [node name="ArmMesh" type="MeshInstance3D" parent="Visual/RightArmPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
 mesh = SubResource("BoxMesh_arm")
 
 [node name="HandMesh" type="MeshInstance3D" parent="Visual/RightArmPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+transform = Transform3D(0.87, 0, 0, 0, 1, 0, 0, 0, 0.79, 0, -0.52, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hand")
 
 [node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.93, 0, 1.5, 0)
 mesh = SubResource("BoxMesh_head")
 
 [node name="Hair" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, -0.01)
+transform = Transform3D(0.95, 0, 0, 0, 0.69, 0, 0, 0, 0.95, 0, 1.62, -0.01)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hair")
 

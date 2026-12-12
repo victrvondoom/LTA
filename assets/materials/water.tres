@@ -1,6 +1,26 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[sub_resource type="FastNoiseLite" id="WaterRipples"]
+seed = 41
+frequency = 0.085
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="WaterNormal"]
+width = 128
+height = 128
+seamless = true
+as_normal_map = true
+bump_strength = 2.6
+noise = SubResource("WaterRipples")
 
 [resource]
-albedo_color = Color(0.23, 0.51, 0.72, 1)
-roughness = 0.25
-
+albedo_color = Color(0.18, 0.34, 0.39, 1)
+roughness = 0.24
+metallic_specular = 0.42
+normal_enabled = true
+normal_scale = 0.57
+normal_texture = SubResource("WaterNormal")
+texture_filter = 5
+uv1_scale = Vector3(0.29, 0.29, 0.58)
+uv1_triplanar = true
+uv1_world_triplanar = true

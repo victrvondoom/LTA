@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player_ctrl"]
 [ext_resource type="Script" path="res://scripts/player/third_person_camera.gd" id="2_cam_ctrl"]
@@ -12,33 +12,80 @@
 radius = 0.35
 height = 1.75
 
-[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+[sub_resource type="CapsuleMesh" id="BoxMesh_leg"]
 material = ExtResource("3_pants")
-size = Vector3(0.18, 0.72, 0.2)
+radius = 0.093
+height = 0.40
+radial_segments = 12
+rings = 5
 
-[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
+[sub_resource type="CapsuleMesh" id="BoxMesh_shoe"]
 material = ExtResource("4_shoes")
-size = Vector3(0.19, 0.12, 0.26)
+radius = 0.095
+height = 0.255
+radial_segments = 12
+rings = 5
 
-[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+[sub_resource type="CylinderMesh" id="BoxMesh_torso"]
 material = ExtResource("5_jacket")
-size = Vector3(0.48, 0.62, 0.26)
+top_radius = 0.235
+bottom_radius = 0.165
+height = 0.57
+radial_segments = 20
+rings = 2
 
-[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+[sub_resource type="CapsuleMesh" id="BoxMesh_arm"]
 material = ExtResource("5_jacket")
-size = Vector3(0.15, 0.56, 0.16)
+radius = 0.073
+height = 0.55
+radial_segments = 12
+rings = 5
 
-[sub_resource type="BoxMesh" id="BoxMesh_hand"]
+[sub_resource type="SphereMesh" id="BoxMesh_hand"]
 material = ExtResource("6_skin")
-size = Vector3(0.13, 0.14, 0.14)
+radius = 0.059
+height = 0.143
+radial_segments = 16
+rings = 8
 
-[sub_resource type="BoxMesh" id="BoxMesh_head"]
+[sub_resource type="SphereMesh" id="BoxMesh_head"]
 material = ExtResource("6_skin")
-size = Vector3(0.32, 0.34, 0.32)
+radius = 0.142
+height = 0.33
+radial_segments = 16
+rings = 8
 
-[sub_resource type="BoxMesh" id="BoxMesh_hair"]
+[sub_resource type="SphereMesh" id="BoxMesh_hair"]
 material = ExtResource("7_hair")
-size = Vector3(0.34, 0.14, 0.34)
+radius = 0.145
+height = 0.24
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="CalfMesh"]
+material = ExtResource("3_pants")
+radius = 0.080
+height = 0.38
+radial_segments = 12
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="TeeMaterial"]
+albedo_color = Color(0.16, 0.17, 0.17, 1)
+roughness = 0.97
+
+[sub_resource type="CapsuleMesh" id="NeckMesh"]
+material = ExtResource("6_skin")
+radius = 0.071
+height = 0.19
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="TeeCollarMesh"]
+material = SubResource("TeeMaterial")
+radius = 0.092
+height = 0.21
+radial_segments = 12
+rings = 4
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
 radius = 0.22
@@ -59,59 +106,88 @@ transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.72, 0)
 
 [node name="LegMesh" type="MeshInstance3D" parent="Visual/LeftLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+position = Vector3(0, -0.157, 0)
 mesh = SubResource("BoxMesh_leg")
 
-[node name="ShoeMesh" type="MeshInstance3D" parent="Visual/LeftLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.66, 0.03)
+[node name="Knee" type="Node3D" parent="Visual/LeftLegPivot"]
+position = Vector3(0, -0.326, 0)
+
+[node name="Calf" type="MeshInstance3D" parent="Visual/LeftLegPivot/Knee"]
+position = Vector3(0, -0.151, 0)
+mesh = SubResource("CalfMesh")
+
+[node name="Ankle" type="Node3D" parent="Visual/LeftLegPivot/Knee"]
+position = Vector3(0, -0.331, 0)
+
+[node name="ShoeMesh" type="MeshInstance3D" parent="Visual/LeftLegPivot/Knee/Ankle"]
+transform = Transform3D(0.95, 0, 0, 0, 0, 1, 0, -0.59, 0, 0, -0.006, 0.04)
 mesh = SubResource("BoxMesh_shoe")
 
 [node name="RightLegPivot" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.72, 0)
 
 [node name="LegMesh" type="MeshInstance3D" parent="Visual/RightLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+position = Vector3(0, -0.157, 0)
 mesh = SubResource("BoxMesh_leg")
 
-[node name="ShoeMesh" type="MeshInstance3D" parent="Visual/RightLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.66, 0.03)
+[node name="Knee" type="Node3D" parent="Visual/RightLegPivot"]
+position = Vector3(0, -0.326, 0)
+
+[node name="Calf" type="MeshInstance3D" parent="Visual/RightLegPivot/Knee"]
+position = Vector3(0, -0.151, 0)
+mesh = SubResource("CalfMesh")
+
+[node name="Ankle" type="Node3D" parent="Visual/RightLegPivot/Knee"]
+position = Vector3(0, -0.331, 0)
+
+[node name="ShoeMesh" type="MeshInstance3D" parent="Visual/RightLegPivot/Knee/Ankle"]
+transform = Transform3D(0.95, 0, 0, 0, 0, 1, 0, -0.59, 0, 0, -0.006, 0.04)
 mesh = SubResource("BoxMesh_shoe")
 
 [node name="Torso" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+transform = Transform3D(1.11, 0, 0, 0, 1, 0, 0, 0, 0.66, 0, 1.03, 0)
 mesh = SubResource("BoxMesh_torso")
 
 [node name="LeftArmPivot" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 1.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.263, 1.28, 0)
 
 [node name="ArmMesh" type="MeshInstance3D" parent="Visual/LeftArmPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 mesh = SubResource("BoxMesh_arm")
 
 [node name="HandMesh" type="MeshInstance3D" parent="Visual/LeftArmPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.54, 0)
+transform = Transform3D(0.87, 0, 0, 0, 1, 0, 0, 0, 0.79, 0, -0.54, 0)
 mesh = SubResource("BoxMesh_hand")
 
 [node name="RightArmPivot" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.263, 1.28, 0)
 
 [node name="ArmMesh" type="MeshInstance3D" parent="Visual/RightArmPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 mesh = SubResource("BoxMesh_arm")
 
 [node name="HandMesh" type="MeshInstance3D" parent="Visual/RightArmPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.54, 0)
+transform = Transform3D(0.87, 0, 0, 0, 1, 0, 0, 0, 0.79, 0, -0.54, 0)
 mesh = SubResource("BoxMesh_hand")
 
 [node name="RightHandSocket" type="Marker3D" parent="Visual/RightArmPivot/HandMesh"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0.06)
 
+[node name="Collar" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.279, 0.014)
+scale = Vector3(1, 0.6, 0.88)
+mesh = SubResource("TeeCollarMesh")
+
+[node name="Neck" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.359, 0.005)
+mesh = SubResource("NeckMesh")
+
 [node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.93, 0, 1.54, 0)
 mesh = SubResource("BoxMesh_head")
 
 [node name="Hair" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, -0.01)
+transform = Transform3D(0.95, 0, 0, 0, 0.69, 0, 0, 0, 0.95, 0, 1.66, -0.01)
 mesh = SubResource("BoxMesh_hair")
 
 [node name="CameraPivot" type="Node3D" parent="."]

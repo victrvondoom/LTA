@@ -25,6 +25,10 @@ signal interact_pressed
 @onready var _right_arm: Node3D = get_node_or_null("Visual/RightArmPivot")
 @onready var _left_leg: Node3D = get_node_or_null("Visual/LeftLegPivot")
 @onready var _right_leg: Node3D = get_node_or_null("Visual/RightLegPivot")
+@onready var _left_knee: Node3D = get_node_or_null("Visual/LeftLegPivot/Knee")
+@onready var _right_knee: Node3D = get_node_or_null("Visual/RightLegPivot/Knee")
+@onready var _left_ankle: Node3D = get_node_or_null("Visual/LeftLegPivot/Knee/Ankle")
+@onready var _right_ankle: Node3D = get_node_or_null("Visual/RightLegPivot/Knee/Ankle")
 @onready var _carry_socket: Marker3D = get_node_or_null("Visual/RightArmPivot/HandMesh/RightHandSocket")
 @onready var _col_shape: CollisionShape3D = get_node_or_null("CollisionShape3D")
 
@@ -192,46 +196,74 @@ func _physics_process(delta: float) -> void:
 	if _controls_enabled and _camera_pivot and _camera_pivot.has_method("follow_character_heading"):
 		_camera_pivot.follow_character_heading(move_dir, _target_yaw, delta)
 
-	_update_procedural_animation(delta)
+	_update_procedural_animation(delta, Vector2(get_position_delta().x, get_position_delta().z).length())
 
 
-func _update_procedural_animation(delta: float) -> void:
-	if not (_left_arm and _right_arm and _left_leg and _right_leg):
+func _update_procedural_animation(delta: float, distance: float) -> void:
+	if not (_visual and _left_arm and _right_arm and _left_leg and _right_leg):
 		return
 
-	var horiz_speed := Vector2(velocity.x, velocity.z).length()
-	var carry_right_offset := -0.35 if _carrying_case else 0.0
+	# Advance from actual travel after collision resolution, not requested velocity.
+	var speed := distance / maxf(delta, 0.0001)
+	var running := smoothstep(jog_speed, maxf(jog_speed + 0.01, run_speed), speed)
+	var carry_offset := -0.35 if _carrying_case else 0.0
+	var blend := 1.0 - exp(-14.0 * delta)
+	var stride_strength := smoothstep(0.18, maxf(0.19, walk_speed), speed)
+	var swing := 0.0
+	var right_arm_z := 0.0
+	var hips_y := 0.0
+	var lean := 0.0
+	var left_arm := 0.0
+	var right_arm := carry_offset
+
 	if not is_on_floor():
-		_left_arm.rotation.x = lerp(_left_arm.rotation.x, -0.45, 10.0 * delta)
-		_right_arm.rotation.x = lerp(_right_arm.rotation.x, 0.35 + carry_right_offset, 10.0 * delta)
-		_left_leg.rotation.x = lerp(_left_leg.rotation.x, 0.3, 10.0 * delta)
-		_right_leg.rotation.x = lerp(_right_leg.rotation.x, -0.25, 10.0 * delta)
-		return
-
-	if horiz_speed > 0.25:
+		# Freeze stride phase in the air; hold knees in a landing-ready pose.
+		_pose_leg(_left_leg, _left_knee, _left_ankle, Vector3(0.35, -0.58, 0.12), blend)
+		_pose_leg(_right_leg, _right_knee, _right_ankle, Vector3(-0.18, -0.36, 0.20), blend)
+		left_arm = -0.45
+		right_arm = 0.35 + carry_offset
+	elif speed > 0.18 and _controls_enabled:
 		_idle_time = 0.0
-		var stride_freq := clampf(horiz_speed * 1.45, 4.0, 13.0)
-		var stride_amp := clampf(horiz_speed / run_speed, 0.25, 0.85)
-		_anim_time += delta * stride_freq
-		var swing := sin(_anim_time) * stride_amp
-		var blend := clampf(16.0 * delta, 0.0, 1.0)
-		_left_leg.rotation.x = lerp(_left_leg.rotation.x, swing, blend)
-		_right_leg.rotation.x = lerp(_right_leg.rotation.x, -swing, blend)
-		_left_arm.rotation.x = lerp(_left_arm.rotation.x, -swing * 0.75, blend)
-		var right_target := (-0.28 + swing * 0.25) if _carrying_case else (swing * 0.75)
-		_right_arm.rotation.x = lerp(_right_arm.rotation.x, right_target, blend)
-		_right_arm.rotation.z = lerp(_right_arm.rotation.z, 0.0, blend)
+		var cycle_length := lerpf(1.42, 2.28, running)
+		_anim_time = fposmod(_anim_time + TAU * distance / cycle_length, TAU)
+		var amplitude := lerpf(0.34, 0.62, running) * stride_strength
+		_pose_leg(_left_leg, _left_knee, _left_ankle, _stride_pose(_anim_time, amplitude, running), blend)
+		_pose_leg(_right_leg, _right_knee, _right_ankle, _stride_pose(_anim_time + PI, amplitude, running), blend)
+		swing = sin(_anim_time) * amplitude
+		hips_y = -stride_strength * (0.012 + 0.021 * cos(2.0 * _anim_time))
+		lean = -0.09 * running
+		left_arm = -swing * 0.78
+		right_arm = (-0.28 + swing * 0.22) if _carrying_case else swing * 0.78
 	else:
 		_anim_time = 0.0
 		_idle_time += delta
-		var idle_sway := sin(_idle_time * 2.0) * 0.03
-		var settle := clampf(10.0 * delta, 0.0, 1.0)
-		_left_leg.rotation.x = lerp(_left_leg.rotation.x, 0.0, settle)
-		_right_leg.rotation.x = lerp(_right_leg.rotation.x, 0.0, settle)
-		_left_arm.rotation.x = lerp(_left_arm.rotation.x, idle_sway, settle)
+		_pose_leg(_left_leg, _left_knee, _left_ankle, Vector3.ZERO, blend)
+		_pose_leg(_right_leg, _right_knee, _right_ankle, Vector3.ZERO, blend)
+		left_arm = sin(_idle_time * 2.0) * 0.03
+		right_arm = -left_arm + carry_offset
 		if _waving and not _carrying_case:
-			_right_arm.rotation.x = lerp(_right_arm.rotation.x, -2.55, settle)
-			_right_arm.rotation.z = lerp(_right_arm.rotation.z, 0.25 + sin(_idle_time * 5.2) * 0.28, settle)
-		else:
-			_right_arm.rotation.x = lerp(_right_arm.rotation.x, -idle_sway + carry_right_offset, settle)
-			_right_arm.rotation.z = lerp(_right_arm.rotation.z, 0.0, settle)
+			right_arm = -2.55
+			right_arm_z = 0.25 + sin(_idle_time * 5.2) * 0.28
+
+	_visual.position.y = lerpf(_visual.position.y, hips_y, blend)
+	_visual.rotation.x = lerpf(_visual.rotation.x, lean, blend)
+	_left_arm.rotation.x = lerpf(_left_arm.rotation.x, left_arm, blend)
+	_right_arm.rotation.x = lerpf(_right_arm.rotation.x, right_arm, blend)
+	_right_arm.rotation.z = lerpf(_right_arm.rotation.z, right_arm_z, blend)
+
+
+func _stride_pose(phase: float, amplitude: float, running: float) -> Vector3:
+	var hip := sin(phase) * amplitude
+	var lift := maxf(0.0, cos(phase))
+	# Visual forward is +Z. Negative knee flex lifts the heel back.
+	var knee := -lift * lift * amplitude * lerpf(1.55, 2.0, running)
+	var ankle := clampf(-hip - knee, -0.36, 0.44) * (1.0 - 0.7 * lift)
+	return Vector3(hip, knee, ankle)
+
+
+func _pose_leg(hip: Node3D, knee: Node3D, ankle: Node3D, target: Vector3, blend: float) -> void:
+	hip.rotation.x = lerpf(hip.rotation.x, target.x, blend)
+	if knee:
+		knee.rotation.x = lerpf(knee.rotation.x, target.y, blend)
+	if ankle:
+		ankle.rotation.x = lerpf(ankle.rotation.x, target.z, blend)

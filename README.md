@@ -2,6 +2,16 @@
 
 **LTA 1** is a browser-accessible, third-person open-world action sandbox set in a textured **1600×1600m Waterfront Metropolis** ("Westhaven") rendered immediately on **`http://localhost:8065/`** via **WebGL 2.0**, alongside the **Godot 4.7.2 Stable** (**GDScript**, **GL Compatibility**, **Jolt Physics**) source project in `D:\LTA1`.
 
+## Godot movement and surface detail
+
+The native game uses separate hip, knee, and ankle pivots for the protagonist. The stride advances only while the player actually travels, so pushing into a wall does not loop the run in place. Slow walk and sprint keep their existing speeds and have different poses. Player and pedestrian shapes are rounded, with shared tiled material detail on major streets, paving, lawns, plaster walls, and the river. The renderer remains GL Compatibility; this is not a photorealistic asset replacement.
+
+Verify the native movement with Godot 4.7.2 after importing the project:
+
+```sh
+godot --headless --path . --script tests/native_gait_test.gd
+```
+
 ## New in the Westhaven browser preview
 
 - Nolan and moving pedestrians now have separate walk and sprint poses, with knees, ankles, opposite arm swing, and a smooth return to standing. Stride timing uses actual travel after collisions, not held keys. Gameplay movement speeds have not changed.
